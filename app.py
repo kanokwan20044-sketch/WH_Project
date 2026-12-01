@@ -63,12 +63,15 @@ def display_unit(val, fallback='Pack'):
     return raw
 
 
-def item_unit_key(item_code, unit):
-    return (clean_txt(item_code).lower(), norm_unit(unit))
+def item_lot_unit_key(item_code, lot_serial, unit):
+    code_low = clean_txt(item_code).lower()
+    lot_low = (clean_txt(lot_serial) or '-').lower()
+    u_norm = norm_unit(unit)
+    return (code_low, lot_low, u_norm)
 
 
 def sync_all_balances_in_sheet(sheet, all_rows=None):
-    """คำนวณยอดคงเหลือสะสมของสินค้ารหัสเดียวกันตามหน่วย (ไม่สน Lot/พิกัด) และเขียนลงคอลัมน์ I และ J"""
+    """คำนวณยอดคงเหลือสะสมรายบรรทัดแยกตาม สินค้า + ล็อต + หน่วย และเขียนลงคอลัมน์ I (Balance) และ J (Unit)"""
     if all_rows is None:
         all_rows = sheet.get_all_values()
 
@@ -93,7 +96,7 @@ def sync_all_balances_in_sheet(sheet, all_rows=None):
             st_low = clean_txt(status).lower()
             u_disp = display_unit(unit, 'Pack')
             qty_num = parse_qty(qty)
-            key = item_unit_key(item_code, unit)
+            key = item_lot_unit_key(item_code, lot_serial, unit)
 
             if st_low == 'inbound':
                 running_balance[key] = running_balance.get(key, 0.0) + qty_num
@@ -156,7 +159,7 @@ def index():
 
         running_balance = {}
         enriched_rows = []
-        sku_map = {}
+        lot_map = {}
         loc_stock_map = {}
         sum_in = 0.0
         sum_out = 0.0
@@ -177,7 +180,7 @@ def index():
 
                 st_low = status.lower()
                 qty_num = parse_qty(qty)
-                key = item_unit_key(item_code, unit)
+                key = item_lot_unit_key(item_code, lot_serial, unit)
 
                 if st_low == 'inbound':
                     running_balance[key] = running_balance.get(key, 0.0) + qty_num
@@ -202,12 +205,14 @@ def index():
                 }
                 enriched_rows.append(row_obj)
 
-                # สรุปยอดคงเหลือแยกตามรหัสสินค้า + หน่วย
+                # สรุปยอดคงเหลือแยกตาม สินค้า + ล็อต + หน่วย
                 if item_code:
-                    if key not in sku_map:
-                        sku_map[key] = {
+                    lot_label = lot_serial or '-'
+                    if key not in lot_map:
+                        lot_map[key] = {
                             'item_code': item_code,
                             'product_name': product_name or '-',
+                            'lot_serial': lot_label,
                             'unit': u_disp,
                             'inbound': 0.0,
                             'outbound': 0.0,
@@ -215,13 +220,13 @@ def index():
                             'locations': set()
                         }
                     if st_low == 'inbound':
-                        sku_map[key]['inbound'] += qty_num
-                        sku_map[key]['balance'] += qty_num
+                        lot_map[key]['inbound'] += qty_num
+                        lot_map[key]['balance'] += qty_num
                         if row_location and row_location != '-':
-                            sku_map[key]['locations'].add(row_location)
+                            lot_map[key]['locations'].add(row_location)
                     elif st_low == 'outbound':
-                        sku_map[key]['outbound'] += qty_num
-                        sku_map[key]['balance'] -= qty_num
+                        lot_map[key]['outbound'] += qty_num
+                        lot_map[key]['balance'] -= qty_num
 
                 # สรุปยอดคงเหลือแยกตามพิกัด / ล็อก
                 if row_location and row_location not in ('-', 'ไม่ได้ระบุพิกัด'):
@@ -242,7 +247,7 @@ def index():
 
         total_bal_sum = 0.0
         active_sku_count = 0
-        for info in sku_map.values():
+        for info in lot_map.values():
             bal_clean = max(info['balance'], 0.0)
             total_bal_sum += bal_clean
             if bal_clean > 0:
@@ -250,6 +255,7 @@ def index():
             dashboard_items.append({
                 'item_code': info['item_code'],
                 'product_name': info['product_name'],
+                'lot_serial': info['lot_serial'],
                 'inbound': format_qty(info['inbound']),
                 'outbound': format_qty(info['outbound']),
                 'balance': format_qty(info['balance']),
@@ -566,31 +572,55 @@ def submit():
         all_rows = sheet.get_all_values()
 
         target_code = item_code.lower()
+        target_lot = (lot_serial or '-').lower()
         target_unit = norm_unit(unit)
+        target_loc = clean_txt(location).lower()
         req_qty = parse_qty(quantity)
 
-        avail_qty = 0.0
+        if status.lower() == 'outbound':
+            avail_qty = 0.0
+            for row in all_rows[1:]:
+                if len(row) >= 8 and clean_txt(row[3]).lower() == target_code:
+                    r_loc = (clean_txt(row[1]) or 'ไม่ระบุพิกัด').lower()
+                    r_st = clean_txt(row[2]).lower()
+                    r_lot = (clean_txt(row[5]) or '-').lower()
+                    r_qty = parse_qty(row[6])
+                    r_unit = norm_unit(row[7])
+
+                    same_loc_and_lot = (r_loc == target_loc and r_lot == target_lot)
+                    same_unit = (not target_unit or not r_unit or r_unit == target_unit)
+                    if same_loc_and_lot and same_unit:
+                        if r_st == 'inbound':
+                            avail_qty += r_qty
+                        elif r_st == 'outbound':
+                            avail_qty -= r_qty
+
+            if avail_qty <= 0 or req_qty > avail_qty:
+                return f"สินค้าไม่เพียงพอต่อการเบิก (คงเหลือ {format_qty(max(avail_qty, 0.0))} {unit})", 400
+
+        # คำนวณยอดคงเหลือสะสมแยกตาม สินค้านี้ + ล็อตนี้ + หน่วยนี้
+        lot_bal = 0.0
         for row in all_rows[1:]:
-            if len(row) >= 8 and clean_txt(row[3]).lower() == target_code:
+            if len(row) >= 8:
                 r_st = clean_txt(row[2]).lower()
+                r_code = clean_txt(row[3]).lower()
+                r_lot = (clean_txt(row[5]) or '-').lower()
                 r_qty = parse_qty(row[6])
                 r_unit = norm_unit(row[7])
 
                 same_unit = (not target_unit or not r_unit or r_unit == target_unit)
-                if same_unit:
+                if r_code == target_code and r_lot == target_lot and same_unit:
                     if r_st == 'inbound':
-                        avail_qty += r_qty
+                        lot_bal += r_qty
                     elif r_st == 'outbound':
-                        avail_qty -= r_qty
+                        lot_bal -= r_qty
 
-        if status.lower() == 'outbound':
-            if avail_qty <= 0 or req_qty > avail_qty:
-                return f"สินค้าไม่เพียงพอต่อการเบิก (คงเหลือ {format_qty(max(avail_qty, 0.0))} {unit})", 400
-            new_balance_val = format_qty(avail_qty - req_qty)
-        elif status.lower() == 'inbound':
-            new_balance_val = format_qty(avail_qty + req_qty)
-        else:
-            new_balance_val = format_qty(avail_qty)
+        if status.lower() == 'inbound':
+            lot_bal += req_qty
+        elif status.lower() == 'outbound':
+            lot_bal -= req_qty
+
+        new_balance_val = format_qty(lot_bal)
 
         utc_now = datetime.datetime.utcnow()
         th_now = utc_now + datetime.timedelta(hours=7)
@@ -598,6 +628,7 @@ def submit():
 
         sheet.append_row([now, location, status, item_code, product_name, lot_serial, quantity, unit, new_balance_val, unit])
 
+        # อัปเดตคอลัมน์ I และ J ให้ครบทุกแถวในชีต
         updated_all = sheet.get_all_values()
         sync_all_balances_in_sheet(sheet, updated_all)
 
