@@ -4,11 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ระบบ WMS คลังสินค้า - บริษัท ชาช่าไทย จำกัด เชียงราย</title>
-    <!-- โหลด Google Fonts เสริมความคมชัดภาษาไทย -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=Sarabun:wght@500;600;700&display=swap" rel="stylesheet">
+
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
@@ -18,26 +17,26 @@
         }
 
         :root {
-            --bg-page: #f1f5f9;
+            --bg-page: #f4f8fb;
             --bg-card: #ffffff;
-            --bg-soft: #f8fafc;
-            --border-color: #cbd5e1;
-            --border-subtle: #e2e8f0;
+            --bg-soft: #f8fbff;
+            --border-color: #dbeafe;
+            --border-strong: #bfdbfe;
             --text-main: #0f172a;
-            --text-body: #334155;
-            --text-muted: #64748b;
-            
-            /* Navy & Emerald Palette (No Red Header) */
-            --brand-primary: #1e3a8a;       /* น้ำเงินเข้ม */
-            --brand-dark: #0f172a;          /* สีกรมท่าเกือบดำ */
-            --brand-accent: #059669;        /* เขียวมรกต */
-            --brand-accent-dark: #047857;
-            --brand-soft: #eff6ff;
-            
+            --text-body: #1e293b;
+            --text-muted: #475569;
+
+            --brand-primary: #2563eb;
+            --brand-light: #eff6ff;
+            --brand-accent: #10b981;
+            --brand-accent-dark: #059669;
+            --brand-mint-soft: #ecfdf5;
+            --brand-mint-border: #a7f3d0;
+
             --blue: #2563eb;
-            --green: #15803d;
-            --green-dark: #166534;
-            --warning: #d97706;
+            --green: #16a34a;
+            --green-dark: #15803d;
+            --warning: #ea580c;
             --danger: #dc2626;
         }
 
@@ -46,32 +45,31 @@
         }
 
         body {
-            /* ลำดับการเรียกฟอนต์: TH Baijam -> Bai Jamjuree -> Sarabun */
             font-family: 'TH Baijam', 'Bai Jamjuree', 'Sarabun', Tahoma, sans-serif !important;
-            font-size: 16px;
-            background-color: var(--bg-page);
+            font-size: 20px;
+            background: linear-gradient(180deg, #e8f1fb 0%, var(--bg-page) 100%);
             margin: 0;
             padding: 16px;
             color: var(--text-main);
             min-height: 100vh;
-            line-height: 1.5;
+            line-height: 1.45;
         }
 
         .container {
-            max-width: 840px;
+            max-width: 860px;
             margin: 0 auto;
             background: var(--bg-card);
-            border-radius: 18px;
+            border-radius: 20px;
             overflow: hidden;
-            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
-            border: 1px solid var(--border-subtle);
+            box-shadow: 0 12px 30px rgba(37, 99, 235, 0.08);
+            border: 1px solid var(--border-color);
         }
 
-        /* Top Brand Banner - โทนน้ำเงินเข้ม */
         .top-banner {
-            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-dark) 100%) !important;
-            color: #ffffff;
-            padding: 20px;
+            background: linear-gradient(135deg, #e0f2fe 0%, #eff6ff 55%, #ecfdf5 100%) !important;
+            color: var(--text-main);
+            padding: 20px 22px;
+            border-bottom: 1px solid var(--border-color);
         }
 
         .top-brand-row {
@@ -89,36 +87,36 @@
         }
 
         .logo-chip {
-            width: 52px;
-            height: 52px;
-            border-radius: 12px;
+            width: 62px;
+            height: 62px;
+            border-radius: 14px;
             background: #ffffff;
+            border: 1px solid var(--border-strong);
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 4px;
+            padding: 5px;
             flex-shrink: 0;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
         }
 
         .logo-chip img {
-            max-width: 44px;
-            max-height: 44px;
+            max-width: 50px;
+            max-height: 50px;
             width: auto;
             height: auto;
             object-fit: contain;
         }
 
         .top-title {
-            font-size: 22px;
+            font-size: 30px;
             font-weight: 800;
             margin: 0;
-            letter-spacing: -0.2px;
+            color: #1e3a8a;
         }
 
         .top-sub {
-            font-size: 14px;
-            opacity: 0.9;
+            font-size: 18px;
+            color: var(--text-body);
             margin-top: 2px;
         }
 
@@ -131,34 +129,39 @@
         }
 
         .status-pill {
-            background: rgba(255, 255, 255, 0.14);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            color: #ffffff;
-            padding: 5px 12px;
+            background: #ffffff;
+            border: 1px solid var(--border-strong);
+            color: #1e3a8a;
+            padding: 6px 15px;
             border-radius: 999px;
-            font-size: 13px;
+            font-size: 17px;
             font-weight: 700;
         }
 
+        .status-pill.live {
+            background: var(--brand-mint-soft);
+            border-color: var(--brand-mint-border);
+            color: #047857;
+        }
+
         .section-bar {
-            background: #1e293b;
-            color: #f8fafc;
-            padding: 10px 20px;
-            font-size: 13px;
+            background: #f8fafc;
+            color: var(--text-body);
+            padding: 11px 22px;
+            font-size: 17px;
             font-weight: 700;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
             flex-wrap: wrap;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid #e2e8f0;
         }
 
         .body-pad {
             padding: 18px 20px;
         }
 
-        /* Tile Menu */
         .tile-menu-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -173,15 +176,15 @@
             width: 100%;
             text-align: left;
             background: var(--bg-soft);
-            border: 1px solid var(--border-subtle);
+            border: 1px solid var(--border-color);
             border-radius: 12px;
-            padding: 13px 15px;
+            padding: 14px 16px;
             font-family: inherit;
-            font-size: 15px;
+            font-size: 20px;
             font-weight: 700;
             color: var(--text-main);
             cursor: pointer;
-            transition: all 0.14s ease;
+            transition: all 0.15s ease;
         }
 
         .menu-tile-btn:hover {
@@ -190,34 +193,33 @@
         }
 
         .menu-tile-btn.active {
-            background: linear-gradient(135deg, var(--brand-primary) 0%, #2563eb 100%) !important;
-            border-color: var(--brand-primary);
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+            border-color: #2563eb;
             color: #ffffff !important;
-            box-shadow: 0 6px 14px rgba(30, 58, 138, 0.25);
+            box-shadow: 0 6px 14px rgba(37, 99, 235, 0.22);
         }
 
         .menu-tile-btn.wide-tile {
             grid-column: span 2;
             justify-content: center;
-            background: #f0fdf4;
-            border-color: #bbf7d0;
-            color: #166534;
+            background: var(--brand-mint-soft);
+            border-color: var(--brand-mint-border);
+            color: #047857;
         }
 
         .menu-tile-btn.wide-tile.active {
-            background: linear-gradient(135deg, var(--brand-accent) 0%, var(--brand-accent-dark) 100%) !important;
-            border-color: var(--brand-accent-dark);
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+            border-color: #059669;
             color: #ffffff !important;
         }
 
-        /* Notice Banner */
         .notice-banner {
-            background: #f8fafc;
-            border: 1px solid var(--border-color);
-            color: var(--text-body);
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
             border-radius: 12px;
-            padding: 11px 15px;
-            font-size: 13px;
+            padding: 12px 16px;
+            font-size: 18px;
             font-weight: 700;
             margin-bottom: 14px;
             display: flex;
@@ -229,22 +231,16 @@
 
         .notice-link-btn {
             background: #ffffff;
-            border: 1px solid var(--border-color);
-            color: var(--brand-primary);
+            border: 1px solid #fcd34d;
+            color: #b45309;
             border-radius: 8px;
-            padding: 5px 12px;
+            padding: 6px 14px;
             font-family: inherit;
-            font-size: 13px;
+            font-size: 17px;
             font-weight: 700;
             cursor: pointer;
         }
 
-        .notice-link-btn:hover {
-            border-color: var(--brand-primary);
-            background: var(--brand-soft);
-        }
-
-        /* Action Buttons */
         .action-pair-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -253,74 +249,71 @@
         }
 
         .btn-brand-solid {
-            background: var(--brand-primary);
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
             color: #ffffff;
             border: none;
             border-radius: 11px;
-            padding: 11px 14px;
+            padding: 12px 16px;
             font-family: inherit;
-            font-size: 14px;
+            font-size: 19px;
             font-weight: 700;
             cursor: pointer;
             width: 100%;
-            transition: filter 0.15s ease;
-        }
-
-        .btn-brand-solid:hover {
-            filter: brightness(1.1);
         }
 
         .btn-white-outline {
             background: #ffffff;
             color: var(--text-main);
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-strong);
             border-radius: 11px;
-            padding: 11px 14px;
+            padding: 12px 16px;
             font-family: inherit;
-            font-size: 14px;
+            font-size: 19px;
             font-weight: 700;
             cursor: pointer;
             width: 100%;
         }
 
-        .btn-white-outline:hover {
-            background: var(--bg-soft);
-            border-color: var(--brand-primary);
-        }
-
-        /* Stats Grid */
-        .bottom-stats-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
+        /* การ์ดแสดงยอดคงเหลือของสินค้าที่เลือกอยู่ */
+        .selected-item-balance-box {
+            background: linear-gradient(135deg, #eff6ff 0%, #ecfdf5 100%);
+            border: 2px solid var(--border-strong);
+            border-radius: 14px;
+            padding: 15px 18px;
             margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
-        .stat-box-card {
-            background: var(--bg-soft);
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            padding: 14px;
-            text-align: center;
-        }
-
-        .stat-box-label {
-            font-size: 14px;
+        .selected-item-meta {
+            font-size: 18px;
+            color: var(--text-body);
             font-weight: 700;
+        }
+
+        .selected-item-bal-wrap {
+            text-align: right;
+        }
+
+        .selected-item-bal-label {
+            font-size: 16px;
             color: var(--text-muted);
-            margin-bottom: 4px;
+            font-weight: 700;
         }
 
-        .stat-box-val {
-            font-size: 26px;
+        .selected-item-bal-num {
+            font-size: 30px;
             font-weight: 800;
-            color: var(--brand-primary);
+            color: #1d4ed8;
+            line-height: 1.15;
         }
 
-        /* Form */
         .form-card {
             background: var(--bg-soft);
-            border: 1px solid var(--border-subtle);
+            border: 1px solid var(--border-color);
             border-radius: 14px;
             padding: 18px;
         }
@@ -338,18 +331,18 @@
         label {
             display: block;
             margin-bottom: 6px;
-            font-size: 14px;
+            font-size: 19px;
             font-weight: 700;
             color: var(--text-body);
         }
 
         input, select {
             width: 100%;
-            padding: 10px 14px;
-            border: 1px solid var(--border-color);
+            padding: 11px 14px;
+            border: 1px solid #cbd5e1;
             border-radius: 10px;
             font-family: inherit;
-            font-size: 15px;
+            font-size: 20px;
             background: #ffffff;
             color: var(--text-main);
         }
@@ -357,7 +350,7 @@
         input:focus, select:focus {
             outline: none;
             border-color: var(--brand-primary);
-            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.14);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
         }
 
         input:disabled, select:disabled, button:disabled {
@@ -365,7 +358,6 @@
             cursor: not-allowed;
         }
 
-        /* Quantity Red Alert Box */
         .qty-field-box {
             padding: 10px 12px;
             border-radius: 12px;
@@ -396,9 +388,9 @@
             color: #b91c1c;
             background: #fee2e2;
             border: 1px solid #fca5a5;
-            padding: 2px 10px;
+            padding: 3px 12px;
             border-radius: 999px;
-            font-size: 12px;
+            font-size: 17px;
             font-weight: 700;
         }
 
@@ -416,13 +408,13 @@
         }
 
         .unit-preset-btn {
-            border: 1px solid var(--border-color);
+            border: 1px solid #cbd5e1;
             background: #ffffff;
             color: var(--text-body);
-            padding: 6px 15px;
+            padding: 7px 17px;
             border-radius: 999px;
             font-family: inherit;
-            font-size: 13px;
+            font-size: 18px;
             font-weight: 700;
             cursor: pointer;
         }
@@ -435,78 +427,79 @@
 
         .btn-submit {
             width: 100%;
-            background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
             color: #ffffff;
-            padding: 14px 18px;
+            padding: 15px 18px;
             border: none;
             border-radius: 12px;
             font-family: inherit;
-            font-size: 16px;
+            font-size: 21px;
             font-weight: 800;
             cursor: pointer;
             margin-top: 6px;
-            box-shadow: 0 8px 18px rgba(21, 128, 61, 0.2);
         }
 
         .btn-scanner {
-            background: linear-gradient(135deg, var(--brand-primary) 0%, #2563eb 100%);
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
             color: #ffffff;
-            padding: 11px 15px;
+            padding: 12px 16px;
             border: none;
             border-radius: 10px;
             cursor: pointer;
             font-family: inherit;
+            font-size: 19px;
             font-weight: 700;
             width: 100%;
             margin-bottom: 8px;
         }
 
         .btn-outbound-scan {
-            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
             color: #ffffff;
-            padding: 11px 15px;
+            padding: 12px 16px;
             border: none;
             border-radius: 10px;
             cursor: pointer;
             font-family: inherit;
+            font-size: 19px;
             font-weight: 700;
             width: 100%;
             margin-bottom: 8px;
         }
 
         .btn-search {
-            background: var(--warning);
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
             color: #ffffff;
-            padding: 10px 16px;
+            padding: 10px 18px;
             border: none;
             border-radius: 10px;
             cursor: pointer;
             font-family: inherit;
+            font-size: 19px;
             font-weight: 700;
-            min-width: 110px;
+            min-width: 120px;
         }
 
         .btn-reset-loc {
             background: var(--danger);
             color: #ffffff;
-            padding: 7px 14px;
+            padding: 8px 14px;
             border: none;
             border-radius: 8px;
             cursor: pointer;
             font-family: inherit;
+            font-size: 17px;
             font-weight: 700;
-            font-size: 13px;
             margin-top: 8px;
         }
 
-        /* Locations & Alerts */
         .location-box {
-            padding: 12px 14px;
+            padding: 13px 16px;
             border-radius: 12px;
             margin-bottom: 12px;
             font-weight: 700;
             text-align: center;
-            font-size: 14px;
+            font-size: 19px;
         }
 
         .has-location {
@@ -529,7 +522,7 @@
             border-radius: 12px;
             margin-bottom: 14px;
             display: none;
-            font-size: 14px;
+            font-size: 19px;
             font-weight: 700;
         }
 
@@ -557,7 +550,7 @@
         .outbound-lot-title {
             font-weight: 800;
             color: #166534;
-            font-size: 14px;
+            font-size: 19px;
             margin-bottom: 8px;
         }
 
@@ -566,13 +559,13 @@
             width: 100%;
             text-align: left;
             background: #ffffff;
-            border: 1px solid var(--border-color);
+            border: 1px solid #cbd5e1;
             border-radius: 10px;
-            padding: 10px 14px;
+            padding: 11px 14px;
             margin-bottom: 7px;
             cursor: pointer;
             font-family: inherit;
-            font-size: 14px;
+            font-size: 19px;
             color: var(--text-main);
         }
 
@@ -591,42 +584,41 @@
             background: #f0fdf4;
             border: 1px solid #86efac;
             border-radius: 12px;
-            padding: 12px 14px;
+            padding: 13px 16px;
             margin-bottom: 12px;
-            font-size: 14px;
+            font-size: 19px;
             color: #14532d;
             display: none;
         }
 
         .outbound-location-result {
-            background: var(--brand-soft);
-            padding: 11px 14px;
+            background: var(--brand-light);
+            padding: 12px 16px;
             border-radius: 12px;
             margin-bottom: 14px;
             font-weight: 700;
             text-align: center;
-            border: 1px solid #bfdbfe;
-            color: var(--brand-primary);
+            border: 1px solid var(--border-strong);
+            color: #1d4ed8;
             display: none;
-            font-size: 14px;
+            font-size: 19px;
         }
 
         .alert-success {
             background: #dcfce7;
             color: #14532d;
-            padding: 12px 14px;
+            padding: 13px 16px;
             border-radius: 12px;
             margin-bottom: 14px;
             text-align: center;
             font-weight: 700;
             border: 1px solid #86efac;
-            font-size: 14px;
+            font-size: 19px;
         }
 
-        /* Sub Sections */
         .dashboard-section, .search-section, .qr-label-section {
             background: var(--bg-soft);
-            border: 1px solid var(--border-subtle);
+            border: 1px solid var(--border-color);
             border-radius: 14px;
             padding: 16px;
             display: none;
@@ -643,22 +635,22 @@
         }
 
         .btn-sync-balance {
-            background: var(--brand-primary);
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
             color: #ffffff;
             border: none;
             border-radius: 9px;
-            padding: 8px 14px;
+            padding: 9px 15px;
             font-family: inherit;
-            font-size: 13px;
+            font-size: 18px;
             font-weight: 700;
             cursor: pointer;
         }
 
         .sync-status-msg {
             width: 100%;
-            font-size: 13px;
+            font-size: 18px;
             font-weight: 700;
-            padding: 8px 12px;
+            padding: 9px 12px;
             border-radius: 9px;
             display: none;
         }
@@ -677,46 +669,9 @@
             border: 1px solid #fca5a5;
         }
 
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            margin-bottom: 14px;
-        }
-
-        .kpi-card {
-            background: #ffffff;
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            padding: 12px;
-        }
-
-        .kpi-title {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--text-muted);
-            margin-bottom: 4px;
-        }
-
-        .kpi-num {
-            font-size: 20px;
-            font-weight: 800;
-        }
-
-        .kpi-sub {
-            font-size: 11px;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        .kpi-in .kpi-num { color: #15803d; }
-        .kpi-out .kpi-num { color: #b91c1c; }
-        .kpi-bal .kpi-num { color: #1d4ed8; }
-        .kpi-sku .kpi-num { color: #b45309; }
-
         .dash-card {
             background: #ffffff;
-            border: 1px solid var(--border-subtle);
+            border: 1px solid var(--border-color);
             border-radius: 12px;
             padding: 14px;
             margin-bottom: 12px;
@@ -728,7 +683,7 @@
 
         .dash-card-title {
             margin: 0 0 8px 0;
-            font-size: 14px;
+            font-size: 20px;
             font-weight: 800;
             color: var(--text-main);
         }
@@ -751,55 +706,56 @@
             overflow-x: auto;
             margin-top: 8px;
             border-radius: 10px;
-            border: 1px solid var(--border-subtle);
+            border: 1px solid var(--border-color);
         }
 
         .cycle-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 13px;
+            font-size: 18px;
             background: #ffffff;
             white-space: nowrap;
         }
 
         .cycle-table th {
-            background: var(--brand-primary);
-            color: #ffffff;
-            padding: 9px 12px;
+            background: #e0f2fe;
+            color: #1e3a8a;
+            padding: 10px 12px;
             text-align: left;
-            font-weight: 700;
+            font-weight: 800;
+            border-bottom: 1px solid var(--border-strong);
         }
 
         .cycle-table td {
-            padding: 8px 12px;
-            border-bottom: 1px solid var(--border-subtle);
+            padding: 9px 12px;
+            border-bottom: 1px solid #e2e8f0;
         }
 
         .cycle-table tr:nth-child(even) {
             background: var(--bg-soft);
         }
 
-        .tag-status-inbound { background: #dcfce7; color: #14532d; padding: 2px 8px; border-radius: 999px; font-weight: 700; display: inline-block; }
-        .tag-status-outbound { background: #fee2e2; color: #7f1d1d; padding: 2px 8px; border-radius: 999px; font-weight: 700; display: inline-block; }
-        .tag-status-cycle { background: #e2e8f0; color: #334155; padding: 2px 8px; border-radius: 999px; font-weight: 700; display: inline-block; }
-        .tag-location { background: #ffedd5; color: #7c2d12; padding: 2px 8px; border-radius: 999px; font-weight: 700; display: inline-block; }
+        .tag-status-inbound { background: #dcfce7; color: #14532d; padding: 2px 10px; border-radius: 999px; font-weight: 700; display: inline-block; }
+        .tag-status-outbound { background: #fee2e2; color: #7f1d1d; padding: 2px 10px; border-radius: 999px; font-weight: 700; display: inline-block; }
+        .tag-status-cycle { background: #e2e8f0; color: #334155; padding: 2px 10px; border-radius: 999px; font-weight: 700; display: inline-block; }
+        .tag-location { background: #ffedd5; color: #7c2d12; padding: 2px 10px; border-radius: 999px; font-weight: 700; display: inline-block; }
 
         .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
-        .summary-card { padding: 11px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-soft); }
-        .summary-label { font-size: 13px; color: #475569; margin-bottom: 3px; }
-        .summary-value { font-size: 18px; font-weight: 800; }
+        .summary-card { padding: 11px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg-soft); }
+        .summary-label { font-size: 17px; color: #475569; margin-bottom: 3px; }
+        .summary-value { font-size: 22px; font-weight: 800; }
         .summary-in { background: #f0fdf4; border-color: #86efac; color: #14532d; }
         .summary-out { background: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
         .summary-net { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
 
-        .item-breakdown-box { margin-top: 10px; padding: 11px; background: var(--bg-soft); border: 1px solid var(--border-subtle); border-radius: 10px; font-size: 13px; }
+        .item-breakdown-box { margin-top: 10px; padding: 11px; background: var(--bg-soft); border: 1px solid var(--border-color); border-radius: 10px; font-size: 18px; }
         .item-breakdown-box ul { margin: 6px 0 0 0; padding-left: 18px; }
         .item-breakdown-box li { margin-bottom: 4px; }
 
         .qr-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 
         .printable-label-card {
-            border: 2px solid var(--brand-primary);
+            border: 2px solid var(--border-strong);
             border-radius: 12px;
             background: #ffffff;
             padding: 18px;
@@ -811,19 +767,19 @@
 
         .printable-label-qr { width: 190px; height: 190px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .printable-label-qr img, .printable-label-qr canvas { width: 190px !important; height: 190px !important; display: block; }
-        .printable-label-info { font-size: 15px; line-height: 1.6; color: var(--text-main); word-break: break-word; flex: 1; }
+        .printable-label-info { font-size: 19px; line-height: 1.6; color: var(--text-main); word-break: break-word; flex: 1; }
         .label-logo-row { margin-bottom: 8px; }
         .label-logo-img { max-height: 46px; width: auto; object-fit: contain; display: block; }
 
         .btn-print-label {
             width: 100%;
-            background: var(--brand-primary);
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
             color: #ffffff;
-            padding: 12px;
+            padding: 13px;
             border: none;
             border-radius: 11px;
             font-family: inherit;
-            font-size: 15px;
+            font-size: 19px;
             font-weight: 700;
             cursor: pointer;
             margin-top: 12px;
@@ -832,7 +788,6 @@
         @media (max-width: 680px) {
             body { padding: 8px; }
             .container { border-radius: 14px; }
-            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
             .form-grid-2, .qr-grid-2, .summary-grid, .date-row { grid-template-columns: 1fr; flex-direction: column; }
             .printable-label-card { flex-direction: column; text-align: center; }
             .label-logo-img { margin: 0 auto 8px auto; }
@@ -841,7 +796,6 @@
 </head>
 <body>
     <div class="container">
-        <!-- แถบด้านบน: สีกรมท่า-น้ำเงินเข้ม สบายตา -->
         <div class="top-banner">
             <div class="top-brand-row">
                 <div class="top-brand-left">
@@ -853,18 +807,17 @@
                         <div class="top-sub">บริษัท ชาช่าไทย จำกัด เชียงราย • Google Sheets Sync</div>
                     </div>
                 </div>
-                <span class="status-pill">● เชื่อมต่อสำเร็จ</span>
+                <span class="status-pill live">● เชื่อมต่อสำเร็จ</span>
             </div>
 
             <div class="status-strip">
                 <span class="status-pill">📦 SKU คงเหลือ: {{ dashboard_stats.active_skus }}</span>
                 <span class="status-pill">📍 ล็อกที่ใช้งาน: {{ dashboard_stats.occupied_locations }}</span>
-                <span class="status-pill">📊 ยอดคงเหลือรวม: {{ dashboard_stats.total_balance }}</span>
             </div>
         </div>
 
         <div class="section-bar">
-            <span>ระบบสต็อกสินค้า — ตรวจเช็กยอดคงเหลือ &amp; ควบคุมการเบิกจ่าย</span>
+            <span>ระบบสต็อกสินค้า — แสดงยอดคงเหลือของสินค้าที่เลือก</span>
             <span>DATA_WH • Balance &amp; Unit</span>
         </div>
 
@@ -878,8 +831,8 @@
             </div>
 
             <div class="notice-banner" id="stockNoticeBanner">
-                <span>🔔 ตรวจสอบสต็อกอัตโนมัติ: รายการที่เบิกหมดแล้วจะไม่แสดง และหากกรอกจำนวนเกินยอดคงเหลือจะบล็อกทันที</span>
-                <button type="button" class="notice-link-btn" onclick="selectModeTab('Dashboard')">ดูสรุปคงเหลือ</button>
+                <span>🔔 ยอดคงเหลือด้านล่างคิดตาม "สินค้ารหัสเดียวกัน + หน่วยเดียวกัน" หากกรอกเกินยอดคงเหลือจะขึ้นกรอบแดง</span>
+                <button type="button" class="notice-link-btn" onclick="selectModeTab('Dashboard')">ดูตารางสต็อก</button>
             </div>
 
             <div class="action-pair-grid">
@@ -887,14 +840,14 @@
                 <button type="button" class="btn-white-outline" onclick="selectModeTab('Cycle Count')">🔍 ค้นหารายการย้อนหลัง</button>
             </div>
 
-            <div class="bottom-stats-grid">
-                <div class="stat-box-card">
-                    <div class="stat-box-label">รหัสสินค้าคงเหลือ (SKU)</div>
-                    <div class="stat-box-val">{{ dashboard_stats.active_skus }}</div>
+            <!-- กล่องแสดงยอดคงเหลือเฉพาะสินค้าที่กำลังเลือก/ค้นหา -->
+            <div class="selected-item-balance-box" id="selectedItemBalanceBox">
+                <div class="selected-item-meta" id="selectedItemMeta">
+                    ยังไม่ได้เลือกรหัสสินค้า — กรอกรหัสสินค้าหรือสแกนเพื่อดูยอดคงเหลือของสินค้านั้น
                 </div>
-                <div class="stat-box-card">
-                    <div class="stat-box-label">ยอดคงเหลือรวมในคลัง</div>
-                    <div class="stat-box-val">{{ dashboard_stats.total_balance }}</div>
+                <div class="selected-item-bal-wrap">
+                    <div class="selected-item-bal-label">ยอดคงเหลือของสินค้านี้</div>
+                    <div class="selected-item-bal-num" id="selectedItemBalNum">-</div>
                 </div>
             </div>
 
@@ -906,34 +859,11 @@
 
             <div class="dashboard-section" id="dashboardSection">
                 <div class="dashboard-header-row">
-                    <h3 style="margin: 0; color: var(--text-main); font-size: 16px;">📊 แดชบอร์ดสรุปสต็อกคลังสินค้า (DATA_WH)</h3>
+                    <h3 style="margin: 0; color: var(--text-main); font-size: 21px;">📊 แดชบอร์ดสรุปสต็อกคลังสินค้า (DATA_WH)</h3>
                     <button type="button" class="btn-sync-balance" id="btnSyncBalance" onclick="refreshAndSyncBalance()">
                         🔄 รีเฟรชและอัปเดต Balance ใน Google Sheets
                     </button>
                     <div class="sync-status-msg" id="syncStatusMsg"></div>
-                </div>
-
-                <div class="kpi-grid">
-                    <div class="kpi-card kpi-in">
-                        <div class="kpi-title">ยอดรับเข้าสะสม</div>
-                        <div class="kpi-num">+{{ dashboard_stats.total_inbound }}</div>
-                        <div class="kpi-sub">Inbound ทั้งหมด</div>
-                    </div>
-                    <div class="kpi-card kpi-out">
-                        <div class="kpi-title">ยอดเบิกออกสะสม</div>
-                        <div class="kpi-num">-{{ dashboard_stats.total_outbound }}</div>
-                        <div class="kpi-sub">Outbound ทั้งหมด</div>
-                    </div>
-                    <div class="kpi-card kpi-bal">
-                        <div class="kpi-title">ยอดคงเหลือรวม</div>
-                        <div class="kpi-num">{{ dashboard_stats.total_balance }}</div>
-                        <div class="kpi-sub">สินค้าพร้อมเบิกจ่าย</div>
-                    </div>
-                    <div class="kpi-card kpi-sku">
-                        <div class="kpi-title">SKU / ล็อกที่ใช้งาน</div>
-                        <div class="kpi-num">{{ dashboard_stats.active_skus }} / {{ dashboard_stats.occupied_locations }}</div>
-                        <div class="kpi-sub">คงเหลือ / พิกัด</div>
-                    </div>
                 </div>
 
                 <div class="dash-card">
@@ -957,15 +887,15 @@
                                         <tr>
                                             <td><b>{{ d.item_code }}</b></td>
                                             <td>{{ d.product_name }}</td>
-                                            <td style="text-align: right; color: #15803d; font-weight: 700;">{{ d.inbound }}</td>
-                                            <td style="text-align: right; color: #b91c1c; font-weight: 700;">{{ d.outbound }}</td>
-                                            <td style="text-align: right; color: #1d4ed8; font-weight: 800;">{{ d.balance }}</td>
+                                            <td style="text-align: right; color: #16a34a; font-weight: 700;">{{ d.inbound }}</td>
+                                            <td style="text-align: right; color: #dc2626; font-weight: 700;">{{ d.outbound }}</td>
+                                            <td style="text-align: right; color: #2563eb; font-weight: 800;">{{ d.balance }}</td>
                                             <td><b>{{ d.unit }}</b></td>
-                                            <td style="color: #4b5563;">{{ d.locations }}</td>
+                                            <td style="color: #475569;">{{ d.locations }}</td>
                                         </tr>
                                     {% endfor %}
                                 {% else %}
-                                    <tr><td colspan="7" style="text-align: center; color: #6b7280;">ยังไม่มีข้อมูลสินค้าในชีต DATA_WH</td></tr>
+                                    <tr><td colspan="7" style="text-align: center; color: #64748b;">ยังไม่มีข้อมูลสินค้าในชีต DATA_WH</td></tr>
                                 {% endif %}
                             </tbody>
                         </table>
@@ -994,12 +924,12 @@
                                             <td><b>{{ loc_item.item_code }}</b></td>
                                             <td>{{ loc_item.product_name }}</td>
                                             <td style="color: #b45309; font-weight: 700;">{{ loc_item.lot_serial }}</td>
-                                            <td style="text-align: right; color: #15803d; font-weight: 800;">{{ loc_item.balance }}</td>
+                                            <td style="text-align: right; color: #16a34a; font-weight: 800;">{{ loc_item.balance }}</td>
                                             <td><b>{{ loc_item.unit }}</b></td>
                                         </tr>
                                     {% endfor %}
                                 {% else %}
-                                    <tr><td colspan="6" style="text-align: center; color: #6b7280;">ไม่มีล็อกที่มียอดคงเหลือค้างอยู่</td></tr>
+                                    <tr><td colspan="6" style="text-align: center; color: #64748b;">ไม่มีล็อกที่มียอดคงเหลือค้างอยู่</td></tr>
                                 {% endif %}
                             </tbody>
                         </table>
@@ -1027,7 +957,7 @@
                                 {% if recent_movements %}
                                     {% for mv in recent_movements %}
                                         <tr>
-                                            <td style="color: #6b7280;">{{ mv.timestamp }}</td>
+                                            <td style="color: #64748b;">{{ mv.timestamp }}</td>
                                             <td>
                                                 {% if mv.status == 'Inbound' %}
                                                     <span class="tag-status-inbound">Inbound</span>
@@ -1042,12 +972,12 @@
                                             <td style="color: #b45309; font-weight: 700;">{{ mv.lot_serial }}</td>
                                             <td style="text-align: right; font-weight: 700;">{{ mv.quantity }}</td>
                                             <td>{{ mv.unit }}</td>
-                                            <td style="text-align: right; color: #15803d; font-weight: 800;">{{ mv.balance }}</td>
-                                            <td style="color: #15803d; font-weight: 600;">{{ mv.balance_unit }}</td>
+                                            <td style="text-align: right; color: #16a34a; font-weight: 800;">{{ mv.balance }}</td>
+                                            <td style="color: #16a34a; font-weight: 600;">{{ mv.balance_unit }}</td>
                                         </tr>
                                     {% endfor %}
                                 {% else %}
-                                    <tr><td colspan="9" style="text-align: center; color: #6b7280;">ยังไม่มีความเคลื่อนไหว</td></tr>
+                                    <tr><td colspan="9" style="text-align: center; color: #64748b;">ยังไม่มีความเคลื่อนไหว</td></tr>
                                 {% endif %}
                             </tbody>
                         </table>
@@ -1056,7 +986,7 @@
             </div>
 
             <div class="search-section" id="searchSection">
-                <h3 style="margin-top: 0; color: var(--brand-primary); font-size: 16px;">🔍 ค้นหาประวัติและผลตรวจนับ (Cycle Count)</h3>
+                <h3 style="margin-top: 0; color: #1e3a8a; font-size: 21px;">🔍 ค้นหาประวัติและผลตรวจนับ (Cycle Count)</h3>
                 <form action="/" method="GET">
                     <div class="form-group" style="margin-bottom: 10px;">
                         <label>คำค้นหา (Item Code, ชื่อสินค้า, Lot หรือ Location):</label>
@@ -1072,12 +1002,12 @@
                             <input type="date" name="end_date" value="{{ end_date }}">
                         </div>
                     </div>
-                    <button type="submit" style="width: 100%; background: var(--brand-primary); color: #ffffff; padding: 11px; border: none; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 700; margin-top: 4px;">ค้นหาประวัติ</button>
+                    <button type="submit" style="width: 100%; background: var(--brand-primary); color: #ffffff; padding: 12px; border: none; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 19px; font-weight: 700; margin-top: 4px;">ค้นหาประวัติ</button>
                 </form>
 
                 {% if search_query or start_date or end_date %}
                     <div style="margin-top: 14px; background: #ffffff; padding: 14px; border-radius: 12px; border: 1px solid var(--border-color);">
-                        <strong style="font-size: 14px;">ผลการค้นหา (พบ {{ search_results|length }} รายการ):</strong>
+                        <strong style="font-size: 19px;">ผลการค้นหา (พบ {{ search_results|length }} รายการ):</strong>
                         {% if search_results %}
                             <div class="table-responsive">
                                 <table class="cycle-table">
@@ -1098,7 +1028,7 @@
                                     <tbody>
                                         {% for item in search_results %}
                                             <tr>
-                                                <td style="color: #6b7280;">{{ item.timestamp }}</td>
+                                                <td style="color: #64748b;">{{ item.timestamp }}</td>
                                                 <td>
                                                     {% if item.status == 'Inbound' %}
                                                         <span class="tag-status-inbound">Inbound</span>
@@ -1112,10 +1042,10 @@
                                                 <td><b>{{ item.item_code }}</b></td>
                                                 <td>{{ item.product_name }}</td>
                                                 <td style="color: #b45309; font-weight: bold;">{{ item.lot_serial }}</td>
-                                                <td style="text-align: right; font-weight: bold; color: #1d4ed8;">{{ item.quantity }}</td>
-                                                <td style="color: #4b5563;">{{ item.unit }}</td>
-                                                <td style="text-align: right; font-weight: bold; color: #15803d;">{{ item.balance }}</td>
-                                                <td style="color: #15803d; font-weight: 600;">{{ item.balance_unit }}</td>
+                                                <td style="text-align: right; font-weight: bold; color: #2563eb;">{{ item.quantity }}</td>
+                                                <td style="color: #475569;">{{ item.unit }}</td>
+                                                <td style="text-align: right; font-weight: bold; color: #16a34a;">{{ item.balance }}</td>
+                                                <td style="color: #16a34a; font-weight: 600;">{{ item.balance_unit }}</td>
                                             </tr>
                                         {% endfor %}
                                     </tbody>
@@ -1123,7 +1053,7 @@
                             </div>
                             <div id="searchSummaryContainer"></div>
                         {% else %}
-                            <p style="color: #dc2626; margin-top: 8px; margin-bottom: 0; font-size: 14px;">❌ ไม่พบข้อมูลตามเงื่อนไขดังกล่าว</p>
+                            <p style="color: #dc2626; margin-top: 8px; margin-bottom: 0; font-size: 19px;">❌ ไม่พบข้อมูลตามเงื่อนไขดังกล่าว</p>
                         {% endif %}
                     </div>
                 {% endif %}
@@ -1161,7 +1091,7 @@
             </div>
 
             <div class="outbound-location-result" id="outboundLocationBox">
-                📍 พิกัดจัดเก็บสินค้า (Location): <b id="foundLocationText" style="color: #15803d; font-size: 16px;">-</b>
+                📍 พิกัดจัดเก็บสินค้า (Location): <b id="foundLocationText" style="color: #15803d; font-size: 20px;">-</b>
             </div>
 
             <div class="outbound-alert-box" id="outboundAlertBox"></div>
@@ -1182,14 +1112,14 @@
                     </div>
 
                     <div class="qr-label-section" id="qrLabelSection">
-                        <h3 style="margin-top: 0; color: var(--text-main); font-size: 16px;">🏷️ สร้างและปริ้นป้าย QR Code แปะบนสินค้า (ดึงจาก Google Sheets: Master_code)</h3>
+                        <h3 style="margin-top: 0; color: var(--text-main); font-size: 21px;">🏷️ สร้างและปริ้นป้าย QR Code แปะบนสินค้า (ดึงจาก Google Sheets: Master_code)</h3>
 
                         <div class="qr-grid-2">
                             <div class="form-group" style="margin-bottom: 10px;">
                                 <label>Item Code:</label>
                                 <div style="display: flex; gap: 6px;">
                                     <input type="text" id="qrItemCode" placeholder="เช่น BP010001" onchange="fetchMasterForQR()">
-                                    <button type="button" onclick="fetchMasterForQR()" style="background:var(--brand-primary);color:#ffffff;border:none;border-radius:10px;padding:0 14px;cursor:pointer;font-family:inherit;font-weight:700;">ดึง</button>
+                                    <button type="button" onclick="fetchMasterForQR()" style="background:var(--brand-primary);color:#ffffff;border:none;border-radius:10px;padding:0 16px;cursor:pointer;font-family:inherit;font-size:18px;font-weight:700;">ดึง</button>
                                 </div>
                             </div>
                             <div class="form-group" style="margin-bottom: 10px;">
@@ -1249,7 +1179,7 @@
                             </div>
 
                             <div style="display: flex; gap: 8px;" id="outboundSearchContainer">
-                                <input type="text" name="item_code" id="itemCodeInput" placeholder="สแกนหรือพิมพ์รหัสสินค้าเพื่อค้นหา..." style="flex: 1;">
+                                <input type="text" name="item_code" id="itemCodeInput" placeholder="สแกนหรือพิมพ์รหัสสินค้าเพื่อค้นหา..." style="flex: 1;" oninput="updateSelectedItemBalanceCard()" onchange="updateSelectedItemBalanceCard()">
                                 <button type="button" class="btn-search" id="btnSearchOutbound" onclick="searchOutboundLocation()">🔍 ค้นหา</button>
                             </div>
 
@@ -1283,7 +1213,7 @@
 
                         <div class="form-group">
                             <label>หน่วย (Unit):</label>
-                            <input type="text" name="unit" id="unitInput" placeholder="หน่วยสินค้า (Pack / Cartons)..." oninput="syncUnitPresetButtons()">
+                            <input type="text" name="unit" id="unitInput" placeholder="หน่วยสินค้า (Pack / Cartons)..." oninput="syncUnitPresetButtons(); updateSelectedItemBalanceCard()">
                             <div class="unit-preset-row">
                                 <button type="button" class="unit-preset-btn" data-unit="Pack" onclick="setUnitPreset('Pack')">Pack</button>
                                 <button type="button" class="unit-preset-btn" data-unit="Cartons" onclick="setUnitPreset('Cartons')">Cartons</button>
@@ -1300,12 +1230,66 @@
     <script>
         const initialInboundLocation = "{{ location|e }}";
         const searchResultsData = {{ search_results|tojson|safe }};
+        const dashboardItemsData = {{ dashboard_items|tojson|safe }};
         const logoUrl = window.location.origin + "/static/logo.png";
         let isLocationLockedByStock = false;
         let isSearchingOutbound = false;
         let hasOutboundStockAvailable = false;
         let selectedLotMaxBalance = null;
         let selectedLotUnit = "";
+
+        function fmtNum(n) {
+            return Number.isInteger(n) ? n.toLocaleString() : Number(n.toFixed(2)).toLocaleString();
+        }
+
+        function normUnitJS(u) {
+            const s = String(u || "").trim().toLowerCase();
+            if (s === "catons" || s === "carton" || s === "cartons") return "cartons";
+            if (s === "pack" || s === "packs") return "pack";
+            return s;
+        }
+
+        function findItemStockInfo(code, unit) {
+            const cLow = String(code || "").trim().toLowerCase();
+            if (!cLow || !Array.isArray(dashboardItemsData)) return null;
+
+            const uNorm = normUnitJS(unit);
+            const matches = dashboardItemsData.filter(d => String(d.item_code || "").trim().toLowerCase() === cLow);
+            if (matches.length === 0) return null;
+
+            if (uNorm) {
+                const exact = matches.find(d => normUnitJS(d.unit) === uNorm);
+                if (exact) return exact;
+            }
+            return matches[0];
+        }
+
+        function updateSelectedItemBalanceCard() {
+            const codeEl = document.getElementById("itemCodeInput");
+            const unitEl = document.getElementById("unitInput");
+            const metaEl = document.getElementById("selectedItemMeta");
+            const numEl = document.getElementById("selectedItemBalNum");
+            if (!codeEl || !metaEl || !numEl) return;
+
+            const code = codeEl.value.trim();
+            const unit = unitEl ? unitEl.value.trim() : "";
+
+            if (!code) {
+                metaEl.innerHTML = "ยังไม่ได้เลือกรหัสสินค้า — กรอกรหัสสินค้าหรือสแกนเพื่อดูยอดคงเหลือของสินค้านั้น";
+                numEl.innerText = "-";
+                return;
+            }
+
+            const found = findItemStockInfo(code, unit);
+            if (found) {
+                const balVal = Math.max(parseFloat(String(found.balance || "0").replace(/,/g, "")) || 0, 0);
+                metaEl.innerHTML = `สินค้า: <b>${found.item_code}</b> — ${found.product_name}`;
+                numEl.innerText = `${fmtNum(balVal)} ${found.unit || ""}`.trim();
+            } else {
+                metaEl.innerHTML = `รหัสสินค้า: <b>${code}</b>`;
+                numEl.innerText = `0 ${unit}`.trim();
+            }
+        }
 
         function refreshAndSyncBalance() {
             const btn = document.getElementById("btnSyncBalance");
@@ -1408,6 +1392,7 @@
             if (unitInput && !unitInput.disabled) {
                 unitInput.value = unitName;
                 syncUnitPresetButtons();
+                updateSelectedItemBalanceCard();
             }
         }
 
@@ -1451,10 +1436,6 @@
             document.querySelectorAll(".menu-tile-btn").forEach(btn => {
                 btn.classList.toggle("active", btn.getAttribute("data-mode") === activeMode);
             });
-        }
-
-        function fmtNum(n) {
-            return Number.isInteger(n) ? n.toLocaleString() : Number(n.toFixed(2)).toLocaleString();
         }
 
         function renderSearchSummary() {
@@ -1504,7 +1485,7 @@
                         <div class="summary-value">-${fmtNum(totalOutbound)}</div>
                     </div>
                     <div class="summary-card summary-net">
-                        <div class="summary-label">ยอดคงเหลือสุทธิ</div>
+                        <div class="summary-label">ผลต่างรายการค้นหา</div>
                         <div class="summary-value">${fmtNum(netBalance)}</div>
                     </div>
                 </div>
@@ -1595,7 +1576,7 @@
                         .label-sheet { border: 3px solid #000; border-radius: 8px; padding: 20px; display: flex; gap: 24px; align-items: center; max-width: 760px; }
                         #printQrBox { width: 220px; height: 220px; flex-shrink: 0; }
                         #printQrBox img, #printQrBox canvas { width: 220px !important; height: 220px !important; display: block; }
-                        .info { font-size: 19px; line-height: 1.65; word-break: break-word; flex: 1; }
+                        .info { font-size: 20px; line-height: 1.65; word-break: break-word; flex: 1; }
                         .print-logo { max-height: 54px; width: auto; object-fit: contain; display: block; margin-bottom: 8px; }
                         @page { margin: 8mm; }
                     </style>
@@ -1747,6 +1728,7 @@
                 document.getElementById("itemCodeInput").value = rawText;
                 fetchProductInfo();
             }
+            updateSelectedItemBalanceCard();
             validateOutboundQty();
         }
 
@@ -1764,6 +1746,7 @@
                         syncUnitPresetButtons();
                         if (data.lot_serial) document.getElementById("lotSerialInput").value = data.lot_serial;
                     }
+                    updateSelectedItemBalanceCard();
                 })
                 .catch(err => console.error("Error fetching master code:", err));
         }
@@ -1800,6 +1783,7 @@
             document.getElementById("formLocationInput").value = locVal;
 
             updateOutboundSummary(code, prodName, lotVal || "-", locVal, unitVal);
+            updateSelectedItemBalanceCard();
             validateOutboundQty();
             document.getElementById("quantityInput").focus();
         }
@@ -1825,6 +1809,7 @@
             }
             document.getElementById("foundLocationText").innerText = "-";
             document.getElementById("formLocationInput").value = "";
+            updateSelectedItemBalanceCard();
             validateOutboundQty();
         }
 
@@ -1891,6 +1876,7 @@
                     document.getElementById("lotSerialInput").value = "";
                     document.getElementById("unitInput").value = "";
                     syncUnitPresetButtons();
+                    updateSelectedItemBalanceCard();
 
                     const alertMsg = (data && data.message)
                         ? data.message
@@ -1988,6 +1974,7 @@
                 updateQRLabelPreview();
             }
             syncUnitPresetButtons();
+            updateSelectedItemBalanceCard();
             validateOutboundQty();
         }
 
@@ -2044,6 +2031,7 @@
             }
             handleStatusChange();
             syncUnitPresetButtons();
+            updateSelectedItemBalanceCard();
         };
     </script>
 </body>
