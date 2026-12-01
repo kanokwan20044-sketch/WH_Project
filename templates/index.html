@@ -8,20 +8,21 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         :root {
-            --bg-page: #f1f5f9;
+            --bg-page: #edf2f7;
             --bg-card: #ffffff;
             --bg-soft: #f8fafc;
+            --bg-subtle: #f1f5f9;
             --border-color: #e2e8f0;
             --border-strong: #cbd5e1;
             --text-main: #0f172a;
             --text-body: #334155;
             --text-muted: #64748b;
-            --primary: #1d4ed8;
-            --primary-dark: #1e40af;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
             --primary-soft: #eff6ff;
-            --success: #15803d;
-            --success-dark: #166534;
-            --warning: #b45309;
+            --success: #16a34a;
+            --success-dark: #15803d;
+            --warning: #d97706;
             --danger: #dc2626;
         }
 
@@ -31,111 +32,153 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(180deg, #e2e8f0 0%, var(--bg-page) 100%);
+            background: radial-gradient(circle at top, #e0e7ff 0%, var(--bg-page) 48%, #e2e8f0 100%);
             margin: 0;
-            padding: 24px 16px;
+            padding: 24px 14px;
             color: var(--text-main);
             min-height: 100vh;
             line-height: 1.5;
         }
 
         .container {
-            max-width: 900px;
+            max-width: 920px;
             margin: 0 auto;
             background: var(--bg-card);
             padding: 28px 32px;
-            border-radius: 18px;
-            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
-            border: 1px solid var(--border-color);
+            border-radius: 22px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.9);
         }
 
         /* Header */
         .brand-header {
-            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
             padding-bottom: 18px;
             margin-bottom: 20px;
             border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .brand-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
         }
 
         .brand-logo-wrap {
+            width: 68px;
+            height: 68px;
+            border-radius: 16px;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
             display: flex;
-            justify-content: center;
             align-items: center;
-            margin-bottom: 10px;
+            justify-content: center;
+            padding: 6px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+            flex-shrink: 0;
         }
 
         .brand-logo-img {
-            max-height: 72px;
+            max-height: 54px;
+            max-width: 56px;
             width: auto;
+            height: auto;
             object-fit: contain;
-            border-radius: 8px;
-            background: #ffffff;
-            padding: 4px 8px;
         }
 
         .brand-badge {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             background: var(--primary-soft);
-            color: var(--primary);
+            color: var(--primary-dark);
             border: 1px solid #bfdbfe;
-            padding: 4px 12px;
+            padding: 3px 10px;
             border-radius: 999px;
             font-size: 11px;
             font-weight: 700;
-            letter-spacing: 0.4px;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         h2 {
             color: var(--text-main);
-            margin: 2px 0;
-            font-size: 25px;
+            margin: 0;
+            font-size: 22px;
             font-weight: 800;
+            letter-spacing: -0.2px;
         }
 
         .subtitle {
             color: var(--text-muted);
-            font-size: 14px;
-            margin: 0;
+            font-size: 13px;
+            margin: 2px 0 0 0;
         }
 
-        /* Navigation Tabs */
+        .brand-pill-status {
+            background: #f0fdf4;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* Mode Tabs */
         .mode-tabs {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            gap: 6px;
-            background: #f1f5f9;
-            padding: 6px;
-            border-radius: 14px;
+            gap: 8px;
+            background: var(--bg-subtle);
+            padding: 7px;
+            border-radius: 16px;
             border: 1px solid var(--border-color);
             margin-bottom: 22px;
         }
 
         .mode-tab-btn {
-            border: none;
+            border: 1px solid transparent;
             background: transparent;
             color: var(--text-body);
-            padding: 10px 8px;
-            border-radius: 10px;
+            padding: 11px 10px;
+            border-radius: 12px;
             font-size: 13px;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.15s ease;
+            transition: all 0.16s ease;
             white-space: nowrap;
         }
 
         .mode-tab-btn:hover {
-            background: rgba(255, 255, 255, 0.8);
+            background: #ffffff;
             color: var(--text-main);
+            border-color: var(--border-color);
         }
 
         .mode-tab-btn.active {
-            background: var(--primary);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
             color: #ffffff;
-            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.24);
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
         }
 
-        /* Form Controls */
+        /* Form Layout */
+        .form-panel {
+            background: var(--bg-soft);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 22px;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
         .form-group {
             margin-bottom: 16px;
         }
@@ -143,8 +186,8 @@
         label {
             display: block;
             margin-bottom: 7px;
-            font-weight: 600;
-            font-size: 14px;
+            font-weight: 700;
+            font-size: 13px;
             color: var(--text-body);
         }
 
@@ -152,7 +195,7 @@
             width: 100%;
             padding: 11px 14px;
             border: 1px solid var(--border-strong);
-            border-radius: 10px;
+            border-radius: 11px;
             font-size: 14px;
             background-color: #ffffff;
             color: var(--text-main);
@@ -162,7 +205,7 @@
         input:focus, select:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
         }
 
         input:disabled, select:disabled, button:disabled {
@@ -170,10 +213,10 @@
             cursor: not-allowed;
         }
 
-        /* Quantity Red Box Alert */
+        /* Quantity Error Box */
         .qty-field-box {
             padding: 12px 14px;
-            border-radius: 12px;
+            border-radius: 13px;
             border: 1px solid transparent;
             background-color: transparent;
             transition: all 0.15s ease;
@@ -181,7 +224,7 @@
 
         .qty-field-box.qty-error-box {
             border: 3px solid var(--danger);
-            background-color: #fff5f5;
+            background-color: #fef2f2;
         }
 
         .qty-label-row {
@@ -190,7 +233,7 @@
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 8px;
-            margin-bottom: 8px;
+            margin-bottom: 7px;
         }
 
         .qty-label-row label {
@@ -199,8 +242,12 @@
 
         .qty-inline-alert {
             display: none;
-            color: var(--danger);
-            font-size: 13px;
+            color: #b91c1c;
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 12px;
             font-weight: 700;
         }
 
@@ -221,9 +268,9 @@
 
         .unit-preset-btn {
             border: 1px solid var(--border-strong);
-            background: var(--bg-soft);
+            background: #ffffff;
             color: var(--text-body);
-            padding: 6px 14px;
+            padding: 6px 15px;
             border-radius: 999px;
             font-size: 12px;
             font-weight: 700;
@@ -243,33 +290,33 @@
             color: #ffffff;
         }
 
-        /* Action Buttons */
+        /* Buttons */
         .btn-submit {
             width: 100%;
             background: linear-gradient(135deg, var(--success) 0%, var(--success-dark) 100%);
             color: #ffffff;
-            padding: 13px 16px;
+            padding: 14px 18px;
             border: none;
-            border-radius: 10px;
+            border-radius: 12px;
             font-size: 15px;
-            font-weight: 700;
+            font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 6px 14px rgba(21, 128, 61, 0.2);
-            transition: transform 0.1s ease, filter 0.15s ease;
-            margin-top: 6px;
+            box-shadow: 0 10px 20px rgba(21, 128, 61, 0.22);
+            transition: transform 0.12s ease, filter 0.15s ease;
+            margin-top: 8px;
         }
 
         .btn-submit:hover:not(:disabled) {
-            filter: brightness(1.05);
+            filter: brightness(1.04);
             transform: translateY(-1px);
         }
 
         .btn-scanner {
-            background: linear-gradient(135deg, #2563eb 0%, var(--primary-dark) 100%);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
             color: #ffffff;
-            padding: 11px 15px;
+            padding: 11px 16px;
             border: none;
-            border-radius: 10px;
+            border-radius: 11px;
             cursor: pointer;
             font-weight: 700;
             margin-bottom: 10px;
@@ -277,11 +324,11 @@
         }
 
         .btn-outbound-scan {
-            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
             color: #ffffff;
-            padding: 11px 15px;
+            padding: 11px 16px;
             border: none;
-            border-radius: 10px;
+            border-radius: 11px;
             cursor: pointer;
             font-weight: 700;
             margin-bottom: 10px;
@@ -289,14 +336,15 @@
         }
 
         .btn-search {
-            background-color: var(--warning);
+            background: linear-gradient(135deg, #f59e0b 0%, var(--warning) 100%);
             color: #ffffff;
-            padding: 10px 15px;
+            padding: 10px 16px;
             border: none;
-            border-radius: 10px;
+            border-radius: 11px;
             cursor: pointer;
             font-weight: 700;
-            min-width: 116px;
+            min-width: 118px;
+            white-space: nowrap;
         }
 
         .btn-reset-loc {
@@ -304,17 +352,17 @@
             color: #ffffff;
             padding: 8px 14px;
             border: none;
-            border-radius: 8px;
+            border-radius: 9px;
             cursor: pointer;
-            font-weight: 600;
-            font-size: 13px;
+            font-weight: 700;
+            font-size: 12px;
             margin-top: 10px;
         }
 
-        /* Status & Info Boxes */
+        /* Banners & Alerts */
         .location-box {
             padding: 13px 16px;
-            border-radius: 12px;
+            border-radius: 13px;
             margin-bottom: 14px;
             font-weight: 700;
             text-align: center;
@@ -328,9 +376,9 @@
         }
 
         .no-location {
-            background-color: #fee2e2;
-            color: #7f1d1d;
-            border: 1px solid #fca5a5;
+            background-color: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
         }
 
         .stock-lock-box, .outbound-alert-box {
@@ -338,46 +386,43 @@
             color: #991b1b;
             border: 2px solid #f87171;
             padding: 15px 16px;
-            border-radius: 12px;
-            margin-bottom: 18px;
+            border-radius: 13px;
+            margin-bottom: 16px;
             display: none;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        .outbound-alert-box {
+            font-size: 13px;
             font-weight: 700;
         }
 
         .stock-lock-title {
-            font-weight: 700;
+            font-weight: 800;
             color: #b91c1c;
             margin-bottom: 8px;
-            font-size: 15px;
+            font-size: 14px;
         }
 
         .stock-item-list {
             margin: 0;
             padding-left: 20px;
+            font-weight: 600;
         }
 
         .stock-item-list li {
-            margin-bottom: 5px;
+            margin-bottom: 4px;
         }
 
         .outbound-lot-picker {
             background-color: #f0f9ff;
             border: 1px solid #bae6fd;
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 18px;
+            border-radius: 14px;
+            padding: 15px 16px;
+            margin-bottom: 16px;
             display: none;
         }
 
         .outbound-lot-title {
-            font-weight: 700;
+            font-weight: 800;
             color: #0369a1;
-            font-size: 14px;
+            font-size: 13px;
             margin-bottom: 10px;
         }
 
@@ -388,12 +433,12 @@
             background: #ffffff;
             border: 1px solid var(--border-strong);
             border-radius: 10px;
-            padding: 11px 14px;
+            padding: 10px 14px;
             margin-bottom: 8px;
             cursor: pointer;
             font-size: 13px;
             color: var(--text-main);
-            transition: all 0.15s ease;
+            transition: all 0.14s ease;
         }
 
         .lot-choice-btn:last-child {
@@ -401,13 +446,13 @@
         }
 
         .lot-choice-btn:hover {
-            background: #f0fdfa;
-            border-color: #14b8a6;
+            border-color: var(--primary);
+            background: var(--primary-soft);
         }
 
         .lot-choice-btn.selected {
             background: #dcfce7;
-            border-color: #16a34a;
+            border-color: var(--success);
             color: #14532d;
             font-weight: 700;
         }
@@ -415,9 +460,9 @@
         .outbound-summary-box {
             background-color: #f0fdf4;
             border: 1px solid #86efac;
-            border-radius: 12px;
-            padding: 14px 16px;
-            margin-bottom: 18px;
+            border-radius: 13px;
+            padding: 13px 16px;
+            margin-bottom: 14px;
             font-size: 13px;
             color: #14532d;
             display: none;
@@ -425,32 +470,34 @@
 
         .outbound-location-result {
             background-color: var(--primary-soft);
-            padding: 13px 16px;
-            border-radius: 12px;
-            margin-bottom: 18px;
+            padding: 12px 16px;
+            border-radius: 13px;
+            margin-bottom: 16px;
             font-weight: 700;
             text-align: center;
             border: 1px solid #bfdbfe;
             color: #1e40af;
             display: none;
+            font-size: 14px;
         }
 
         .alert-success {
             background-color: #dcfce7;
             color: #14532d;
             padding: 13px 16px;
-            border-radius: 12px;
+            border-radius: 13px;
             margin-bottom: 18px;
             text-align: center;
             font-weight: 700;
             border: 1px solid #86efac;
+            font-size: 14px;
         }
 
-        /* Dashboard Section */
+        /* Dashboard & Search & QR Sections */
         .dashboard-section, .search-section, .qr-label-section {
             background: var(--bg-soft);
             border: 1px solid var(--border-color);
-            border-radius: 14px;
+            border-radius: 18px;
             padding: 20px;
             display: none;
             margin-bottom: 20px;
@@ -471,9 +518,10 @@
             border: none;
             border-radius: 10px;
             padding: 9px 15px;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
             cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
         }
 
         .sync-status-msg {
@@ -481,7 +529,7 @@
             font-size: 12px;
             font-weight: 700;
             padding: 8px 12px;
-            border-radius: 8px;
+            border-radius: 10px;
             display: none;
         }
 
@@ -509,8 +557,9 @@
         .kpi-card {
             background: #ffffff;
             border: 1px solid var(--border-color);
-            border-radius: 12px;
+            border-radius: 14px;
             padding: 14px;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
         }
 
         .kpi-title {
@@ -532,6 +581,11 @@
             margin-top: 4px;
         }
 
+        .kpi-in { border-top: 3px solid #16a34a; }
+        .kpi-out { border-top: 3px solid #dc2626; }
+        .kpi-bal { border-top: 3px solid #2563eb; }
+        .kpi-sku { border-top: 3px solid #d97706; }
+
         .kpi-in .kpi-num { color: #15803d; }
         .kpi-out .kpi-num { color: #b91c1c; }
         .kpi-bal .kpi-num { color: #1d4ed8; }
@@ -540,7 +594,7 @@
         .dash-card {
             background: #ffffff;
             border: 1px solid var(--border-color);
-            border-radius: 12px;
+            border-radius: 14px;
             padding: 16px;
             margin-bottom: 14px;
         }
@@ -552,14 +606,13 @@
         .dash-card-title {
             margin: 0 0 10px 0;
             font-size: 14px;
-            font-weight: 700;
+            font-weight: 800;
             color: var(--text-main);
         }
 
-        /* Tables */
         .date-row {
             display: flex;
-            gap: 10px;
+            gap: 12px;
             margin-bottom: 10px;
         }
 
@@ -573,9 +626,9 @@
         .table-responsive {
             width: 100%;
             overflow-x: auto;
-            margin-top: 10px;
-            border-radius: 10px;
-            border: 1px solid var(--border-strong);
+            margin-top: 8px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
         }
 
         .cycle-table {
@@ -587,15 +640,15 @@
         }
 
         .cycle-table th {
-            background-color: #1e3a8a;
+            background-color: #1e293b;
             color: #ffffff;
-            padding: 10px 11px;
+            padding: 10px 12px;
             text-align: left;
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .cycle-table td {
-            padding: 9px 11px;
+            padding: 9px 12px;
             border-bottom: 1px solid var(--border-color);
             color: var(--text-main);
         }
@@ -604,20 +657,20 @@
             background-color: #f8fafc;
         }
 
-        .tag-status-inbound { background-color: #dcfce7; color: #14532d; padding: 3px 8px; border-radius: 999px; font-weight: 700; display: inline-block; }
-        .tag-status-outbound { background-color: #fee2e2; color: #7f1d1d; padding: 3px 8px; border-radius: 999px; font-weight: 700; display: inline-block; }
-        .tag-status-cycle { background-color: #e2e8f0; color: #334155; padding: 3px 8px; border-radius: 999px; font-weight: 700; display: inline-block; }
-        .tag-location { background-color: #ffedd5; color: #7c2d12; padding: 3px 8px; border-radius: 999px; font-weight: 700; display: inline-block; }
+        .tag-status-inbound { background-color: #dcfce7; color: #14532d; padding: 3px 9px; border-radius: 999px; font-weight: 700; display: inline-block; }
+        .tag-status-outbound { background-color: #fee2e2; color: #7f1d1d; padding: 3px 9px; border-radius: 999px; font-weight: 700; display: inline-block; }
+        .tag-status-cycle { background-color: #e2e8f0; color: #334155; padding: 3px 9px; border-radius: 999px; font-weight: 700; display: inline-block; }
+        .tag-location { background-color: #ffedd5; color: #7c2d12; padding: 3px 9px; border-radius: 999px; font-weight: 700; display: inline-block; }
 
         .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
-        .summary-card { padding: 12px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg-soft); }
+        .summary-card { padding: 12px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--bg-soft); }
         .summary-label { font-size: 12px; color: #475569; margin-bottom: 4px; }
         .summary-value { font-size: 17px; font-weight: 800; }
         .summary-in { background: #f0fdf4; border-color: #86efac; color: #14532d; }
         .summary-out { background: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
         .summary-net { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
 
-        .item-breakdown-box { margin-top: 10px; padding: 12px; background: var(--bg-soft); border: 1px solid var(--border-color); border-radius: 10px; font-size: 12px; }
+        .item-breakdown-box { margin-top: 10px; padding: 12px; background: var(--bg-soft); border: 1px solid var(--border-color); border-radius: 12px; font-size: 12px; }
         .item-breakdown-box ul { margin: 6px 0 0 0; padding-left: 18px; }
         .item-breakdown-box li { margin-bottom: 4px; }
 
@@ -625,8 +678,8 @@
         .qr-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
         .printable-label-card {
-            border: 3px solid var(--text-main);
-            border-radius: 12px;
+            border: 2px solid var(--text-main);
+            border-radius: 14px;
             background: #ffffff;
             padding: 20px;
             display: flex;
@@ -635,30 +688,31 @@
             margin-top: 16px;
         }
 
-        .printable-label-qr { width: 210px; height: 210px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .printable-label-qr img, .printable-label-qr canvas { width: 210px !important; height: 210px !important; display: block; }
-        .printable-label-info { font-size: 16px; line-height: 1.65; color: var(--text-main); word-break: break-word; flex: 1; }
+        .printable-label-qr { width: 200px; height: 200px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .printable-label-qr img, .printable-label-qr canvas { width: 200px !important; height: 200px !important; display: block; }
+        .printable-label-info { font-size: 15px; line-height: 1.65; color: var(--text-main); word-break: break-word; flex: 1; }
         .label-logo-row { margin-bottom: 8px; }
-        .label-logo-img { max-height: 50px; width: auto; object-fit: contain; display: block; }
+        .label-logo-img { max-height: 48px; width: auto; object-fit: contain; display: block; }
 
         .btn-print-label {
             width: 100%;
-            background: linear-gradient(135deg, #2563eb 0%, var(--primary-dark) 100%);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
             color: #ffffff;
             padding: 13px;
             border: none;
-            border-radius: 10px;
+            border-radius: 12px;
             font-size: 15px;
             font-weight: 700;
             cursor: pointer;
             margin-top: 14px;
         }
 
-        @media (max-width: 760px) {
-            .container { padding: 20px 16px; border-radius: 14px; }
+        @media (max-width: 780px) {
+            .container { padding: 20px 16px; border-radius: 16px; }
+            .brand-header { flex-direction: column; align-items: flex-start; }
             .mode-tabs { grid-template-columns: repeat(2, 1fr); }
             .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-            .qr-grid-2, .summary-grid, .date-row { grid-template-columns: 1fr; flex-direction: column; }
+            .form-grid-2, .qr-grid-2, .summary-grid, .date-row { grid-template-columns: 1fr; flex-direction: column; }
             .printable-label-card { flex-direction: column; text-align: center; }
             .label-logo-img { margin: 0 auto 8px auto; }
         }
@@ -667,12 +721,17 @@
 <body>
     <div class="container">
         <div class="brand-header">
-            <div class="brand-logo-wrap">
-                <img src="/static/logo.png" alt="PERFECT EARTH Logo" class="brand-logo-img" onerror="this.style.display='none';">
+            <div class="brand-left">
+                <div class="brand-logo-wrap">
+                    <img src="/static/logo.png" alt="PERFECT EARTH Logo" class="brand-logo-img" onerror="this.style.display='none';">
+                </div>
+                <div>
+                    <div class="brand-badge">WAREHOUSE MANAGEMENT SYSTEM</div>
+                    <h2>ระบบ WMS คลังสินค้า</h2>
+                    <div class="subtitle">บริษัท ชาช่าไทย จำกัด เชียงราย</div>
+                </div>
             </div>
-            <div class="brand-badge">WAREHOUSE MANAGEMENT SYSTEM</div>
-            <h2>ระบบ WMS คลังสินค้า</h2>
-            <div class="subtitle">บริษัท ชาช่าไทย จำกัด เชียงราย</div>
+            <div class="brand-pill-status">● Warehouse_Chacha Connected</div>
         </div>
 
         <div class="mode-tabs" id="modeTabs">
@@ -861,7 +920,7 @@
             </form>
 
             {% if search_query or start_date or end_date %}
-                <div style="margin-top: 16px; background: white; padding: 14px; border-radius: 10px; border: 1px solid var(--border-strong);">
+                <div style="margin-top: 16px; background: white; padding: 14px; border-radius: 12px; border: 1px solid var(--border-strong);">
                     <strong style="font-size: 13px;">ผลการค้นหา (พบ {{ search_results|length }} รายการ):</strong>
                     {% if search_results %}
                         <div class="table-responsive">
@@ -951,130 +1010,134 @@
 
         <div class="outbound-alert-box" id="outboundAlertBox"></div>
 
-        <form action="/submit" method="POST" id="wmsForm" onsubmit="return handleFormSubmit()">
-            <input type="hidden" name="location" id="formLocationInput" value="{{ location }}">
+        <div class="form-panel" id="mainFormPanel">
+            <form action="/submit" method="POST" id="wmsForm" onsubmit="return handleFormSubmit()">
+                <input type="hidden" name="location" id="formLocationInput" value="{{ location }}">
 
-            <div class="form-group">
-                <label>สถานะการทำรายการ (Status):</label>
-                <select name="status" id="statusSelect" onchange="handleStatusChange()">
-                    <option value="Inbound" selected>Inbound (นำเข้าจัดเก็บเข้าล็อก)</option>
-                    <option value="Outbound">Outbound (เบิกจ่ายสินค้า)</option>
-                    <option value="Cycle Count">Cycle Count (ตรวจนับสต็อก)</option>
-                    <option value="Dashboard">Dashboard (แดชบอร์ดสรุปสต็อก)</option>
-                    <option value="Create QR Label">Create QR Label (สร้าง & ปริ้น QR Code แปะสินค้า)</option>
-                </select>
-            </div>
-
-            <div class="qr-label-section" id="qrLabelSection">
-                <h3 style="margin-top: 0; color: #0f172a; font-size: 16px;">🏷️ สร้างและปริ้นป้าย QR Code แปะบนสินค้า (ดึงจาก Google Sheets: Master_code)</h3>
-
-                <div class="qr-grid-2">
-                    <div class="form-group" style="margin-bottom: 10px;">
-                        <label>Item Code:</label>
-                        <div style="display: flex; gap: 6px;">
-                            <input type="text" id="qrItemCode" placeholder="เช่น BP010001" onchange="fetchMasterForQR()">
-                            <button type="button" onclick="fetchMasterForQR()" style="background:#2563eb;color:white;border:none;border-radius:10px;padding:0 14px;cursor:pointer;font-weight:700;">ดึง</button>
-                        </div>
-                    </div>
-                    <div class="form-group" style="margin-bottom: 10px;">
-                        <label>Lot Serial (YYYYMMDD):</label>
-                        <input type="text" id="qrLotSerial" placeholder="เช่น 20261124" oninput="updateQRLabelPreview()">
-                    </div>
+                <div class="form-group">
+                    <label>สถานะการทำรายการ (Status):</label>
+                    <select name="status" id="statusSelect" onchange="handleStatusChange()">
+                        <option value="Inbound" selected>Inbound (นำเข้าจัดเก็บเข้าล็อก)</option>
+                        <option value="Outbound">Outbound (เบิกจ่ายสินค้า)</option>
+                        <option value="Cycle Count">Cycle Count (ตรวจนับสต็อก)</option>
+                        <option value="Dashboard">Dashboard (แดชบอร์ดสรุปสต็อก)</option>
+                        <option value="Create QR Label">Create QR Label (สร้าง & ปริ้น QR Code แปะสินค้า)</option>
+                    </select>
                 </div>
 
-                <div class="form-group" style="margin-bottom: 10px;">
-                    <label>Description (ชื่อ/รายละเอียดสินค้า):</label>
-                    <input type="text" id="qrDescription" placeholder="รายละเอียดสินค้า..." oninput="updateQRLabelPreview()">
+                <div class="qr-label-section" id="qrLabelSection">
+                    <h3 style="margin-top: 0; color: #0f172a; font-size: 16px;">🏷️ สร้างและปริ้นป้าย QR Code แปะบนสินค้า (ดึงจาก Google Sheets: Master_code)</h3>
+
+                    <div class="qr-grid-2">
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label>Item Code:</label>
+                            <div style="display: flex; gap: 6px;">
+                                <input type="text" id="qrItemCode" placeholder="เช่น BP010001" onchange="fetchMasterForQR()">
+                                <button type="button" onclick="fetchMasterForQR()" style="background:#2563eb;color:white;border:none;border-radius:10px;padding:0 14px;cursor:pointer;font-weight:700;">ดึง</button>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label>Lot Serial (YYYYMMDD):</label>
+                            <input type="text" id="qrLotSerial" placeholder="เช่น 20261124" oninput="updateQRLabelPreview()">
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <label>Description (ชื่อ/รายละเอียดสินค้า):</label>
+                        <input type="text" id="qrDescription" placeholder="รายละเอียดสินค้า..." oninput="updateQRLabelPreview()">
+                    </div>
+
+                    <div class="qr-grid-2">
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label>Pallet No.:</label>
+                            <input type="text" id="qrPalletNo" placeholder="เลขพาเลท..." oninput="updateQRLabelPreview()">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label>Quantity & Unit (เลือก Pack หรือ Cartons หรือกรอกเอง):</label>
+                            <div style="display: flex; gap: 6px;">
+                                <input type="number" id="qrQty" placeholder="กรอกจำนวน..." min="1" oninput="updateQRLabelPreview()">
+                                <input type="text" id="qrUnit" placeholder="Pack / Cartons" oninput="updateQRLabelPreview()">
+                            </div>
+                            <div class="unit-preset-row">
+                                <button type="button" class="unit-preset-btn" data-qr-unit="Pack" onclick="setQRUnitPreset('Pack')">Pack</button>
+                                <button type="button" class="unit-preset-btn" data-qr-unit="Cartons" onclick="setQRUnitPreset('Cartons')">Cartons</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="printable-label-card" id="printableLabelCard">
+                        <div class="printable-label-qr" id="qrCodeBox"></div>
+                        <div class="printable-label-info">
+                            <div class="label-logo-row">
+                                <img src="/static/logo.png" alt="PERFECT EARTH Logo" class="label-logo-img" onerror="this.style.display='none';">
+                            </div>
+                            <div><b>Item Code:</b> <span id="lblCode">-</span></div>
+                            <div><b>Description:</b> <span id="lblDesc">-</span></div>
+                            <div><b>Lot Serial:</b> <span id="lblLot">-</span></div>
+                            <div><b>Pallet No.:</b> <span id="lblPallet">-</span></div>
+                            <div><b>Qty / Unit:</b> <span id="lblQtyUnit">-</span></div>
+                            <div><b>Reference:</b> <span id="lblRef">-</span></div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn-print-label" onclick="printLabelWindow()">🖨️ สั่งปริ้นป้าย QR Code พร้อมข้อมูลติดสินค้า</button>
                 </div>
 
-                <div class="qr-grid-2">
-                    <div class="form-group" style="margin-bottom: 10px;">
-                        <label>Pallet No.:</label>
-                        <input type="text" id="qrPalletNo" placeholder="เลขพาเลท..." oninput="updateQRLabelPreview()">
-                    </div>
-                    <div class="form-group" style="margin-bottom: 10px;">
-                        <label>Quantity & Unit (เลือก Pack หรือ Cartons หรือกรอกเอง):</label>
-                        <div style="display: flex; gap: 6px;">
-                            <input type="number" id="qrQty" placeholder="กรอกจำนวน..." min="1" oninput="updateQRLabelPreview()">
-                            <input type="text" id="qrUnit" placeholder="Pack / Cartons" oninput="updateQRLabelPreview()">
+                <div id="itemFieldsGroup">
+                    <div class="form-group">
+                        <label id="itemCodeLabel">รหัสสินค้า (Item Code):</label>
+
+                        <div id="outboundScannerInputGroup" style="display: none; margin-bottom: 8px;">
+                            <button type="button" class="btn-outbound-scan" id="btnScanOutbound" onclick="startOutboundScanner()">📷 สแกนบาร์โค้ด / QR สินค้าออก</button>
+                            <div id="outboundReader"></div>
                         </div>
+
+                        <div style="display: flex; gap: 8px;" id="outboundSearchContainer">
+                            <input type="text" name="item_code" id="itemCodeInput" placeholder="สแกนหรือพิมพ์รหัสสินค้าเพื่อค้นหา..." style="flex: 1;">
+                            <button type="button" class="btn-search" id="btnSearchOutbound" onclick="searchOutboundLocation()">🔍 ค้นหา</button>
+                        </div>
+
+                        <div id="inboundScannerInputGroup" style="display: none; margin-top: 8px;">
+                            <button type="button" class="btn-scanner" id="btnScanItem" style="background-color: #1d4ed8; margin-bottom: 8px;" onclick="startItemScanner()">📷 สแกนครั้งที่ 2: สแกนบาร์โค้ดสินค้า</button>
+                            <div id="itemReader"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>ชื่อสินค้า (Product Name):</label>
+                        <input type="text" name="product_name" id="productNameInput" placeholder="ชื่อสินค้า...">
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label>ล็อตสินค้า (Lot Serial YYYYMMDD):</label>
+                            <input type="text" name="lot_serial" id="lotSerialInput" placeholder="เลขที่ล็อตสินค้า...">
+                        </div>
+
+                        <div class="form-group">
+                            <div class="qty-field-box" id="qtyFieldBox">
+                                <div class="qty-label-row">
+                                    <label for="quantityInput">จำนวน (Quantity):</label>
+                                    <span class="qty-inline-alert" id="qtyInlineAlert">สินค้าไม่เพียงพอต่อการเบิก</span>
+                                </div>
+                                <input type="number" name="quantity" id="quantityInput" value="1" min="1" oninput="validateOutboundQty()" onchange="validateOutboundQty()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>หน่วย (Unit):</label>
+                        <input type="text" name="unit" id="unitInput" placeholder="หน่วยสินค้า (Pack / Cartons)..." oninput="syncUnitPresetButtons()">
                         <div class="unit-preset-row">
-                            <button type="button" class="unit-preset-btn" data-qr-unit="Pack" onclick="setQRUnitPreset('Pack')">Pack</button>
-                            <button type="button" class="unit-preset-btn" data-qr-unit="Cartons" onclick="setQRUnitPreset('Cartons')">Cartons</button>
+                            <button type="button" class="unit-preset-btn" data-unit="Pack" onclick="setUnitPreset('Pack')">Pack</button>
+                            <button type="button" class="unit-preset-btn" data-unit="Cartons" onclick="setUnitPreset('Cartons')">Cartons</button>
                         </div>
                     </div>
                 </div>
 
-                <div class="printable-label-card" id="printableLabelCard">
-                    <div class="printable-label-qr" id="qrCodeBox"></div>
-                    <div class="printable-label-info">
-                        <div class="label-logo-row">
-                            <img src="/static/logo.png" alt="PERFECT EARTH Logo" class="label-logo-img" onerror="this.style.display='none';">
-                        </div>
-                        <div><b>Item Code:</b> <span id="lblCode">-</span></div>
-                        <div><b>Description:</b> <span id="lblDesc">-</span></div>
-                        <div><b>Lot Serial:</b> <span id="lblLot">-</span></div>
-                        <div><b>Pallet No.:</b> <span id="lblPallet">-</span></div>
-                        <div><b>Qty / Unit:</b> <span id="lblQtyUnit">-</span></div>
-                        <div><b>Reference:</b> <span id="lblRef">-</span></div>
-                    </div>
-                </div>
-
-                <button type="button" class="btn-print-label" onclick="printLabelWindow()">🖨️ สั่งปริ้นป้าย QR Code พร้อมข้อมูลติดสินค้า</button>
-            </div>
-
-            <div id="itemFieldsGroup">
-                <div class="form-group">
-                    <label id="itemCodeLabel">รหัสสินค้า (Item Code):</label>
-
-                    <div id="outboundScannerInputGroup" style="display: none; margin-bottom: 8px;">
-                        <button type="button" class="btn-outbound-scan" id="btnScanOutbound" onclick="startOutboundScanner()">📷 สแกนบาร์โค้ด / QR สินค้าออก</button>
-                        <div id="outboundReader"></div>
-                    </div>
-
-                    <div style="display: flex; gap: 8px;" id="outboundSearchContainer">
-                        <input type="text" name="item_code" id="itemCodeInput" placeholder="สแกนหรือพิมพ์รหัสสินค้าเพื่อค้นหา..." style="flex: 1;">
-                        <button type="button" class="btn-search" id="btnSearchOutbound" onclick="searchOutboundLocation()">🔍 ค้นหา</button>
-                    </div>
-
-                    <div id="inboundScannerInputGroup" style="display: none; margin-top: 8px;">
-                        <button type="button" class="btn-scanner" id="btnScanItem" style="background-color: #1d4ed8; margin-bottom: 8px;" onclick="startItemScanner()">📷 สแกนครั้งที่ 2: สแกนบาร์โค้ดสินค้า</button>
-                        <div id="itemReader"></div>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label>ชื่อสินค้า (Product Name):</label>
-                    <input type="text" name="product_name" id="productNameInput" placeholder="ชื่อสินค้า...">
-                </div>
-
-                <div class="form-group">
-                    <label>ล็อตสินค้า (Lot Serial YYYYMMDD):</label>
-                    <input type="text" name="lot_serial" id="lotSerialInput" placeholder="เลขที่ล็อตสินค้า...">
-                </div>
-
-                <div class="form-group">
-                    <div class="qty-field-box" id="qtyFieldBox">
-                        <div class="qty-label-row">
-                            <label for="quantityInput">จำนวน (Quantity):</label>
-                            <span class="qty-inline-alert" id="qtyInlineAlert">สินค้าไม่เพียงพอต่อการเบิก</span>
-                        </div>
-                        <input type="number" name="quantity" id="quantityInput" value="1" min="1" oninput="validateOutboundQty()" onchange="validateOutboundQty()">
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label>หน่วย (Unit):</label>
-                    <input type="text" name="unit" id="unitInput" placeholder="หน่วยสินค้า (Pack / Cartons)..." oninput="syncUnitPresetButtons()">
-                    <div class="unit-preset-row">
-                        <button type="button" class="unit-preset-btn" data-unit="Pack" onclick="setUnitPreset('Pack')">Pack</button>
-                        <button type="button" class="unit-preset-btn" data-unit="Cartons" onclick="setUnitPreset('Cartons')">Cartons</button>
-                    </div>
-                </div>
-            </div>
-
-            <button type="submit" class="btn-submit" id="btnSubmitForm">💾 บันทึกข้อมูลเข้าสู่ระบบ Google Sheets</button>
-        </form>
+                <button type="submit" class="btn-submit" id="btnSubmitForm">💾 บันทึกข้อมูลเข้าสู่ระบบ Google Sheets</button>
+            </form>
+        </div>
     </div>
 
     <script>
@@ -1346,7 +1409,7 @@
             document.getElementById("lblRef").innerText = p.refText;
 
             const boxEl = document.getElementById("qrCodeBox");
-            renderQRCodeInto(boxEl, p.refText !== "-" ? p.refText : "CHACHA-WMS", 210);
+            renderQRCodeInto(boxEl, p.refText !== "-" ? p.refText : "CHACHA-WMS", 200);
         }
 
         function printLabelWindow() {
