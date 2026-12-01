@@ -8,22 +8,22 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         :root {
-            --bg-page: #edf2f7;
+            --bg-page: #f3f4f6;
             --bg-card: #ffffff;
-            --bg-soft: #f8fafc;
-            --bg-subtle: #f1f5f9;
-            --border-color: #e2e8f0;
-            --border-strong: #cbd5e1;
-            --text-main: #0f172a;
-            --text-body: #334155;
-            --text-muted: #64748b;
-            --primary: #2563eb;
-            --primary-dark: #1d4ed8;
-            --primary-soft: #eff6ff;
-            --success: #16a34a;
-            --success-dark: #15803d;
-            --warning: #d97706;
-            --danger: #dc2626;
+            --bg-soft: #f9fafb;
+            --border-color: #e5e7eb;
+            --border-strong: #d1d5db;
+            --text-main: #111827;
+            --text-body: #374151;
+            --text-muted: #6b7280;
+            --accent: #b91c1c;
+            --accent-dark: #991b1b;
+            --accent-soft: #fef2f2;
+            --blue: #1d4ed8;
+            --blue-dark: #1e40af;
+            --green: #15803d;
+            --green-dark: #166534;
+            --warning: #b45309;
         }
 
         * {
@@ -32,180 +32,293 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: radial-gradient(circle at top, #e0e7ff 0%, var(--bg-page) 48%, #e2e8f0 100%);
+            background-color: var(--bg-page);
             margin: 0;
-            padding: 24px 14px;
+            padding: 14px;
             color: var(--text-main);
             min-height: 100vh;
-            line-height: 1.5;
+            line-height: 1.45;
         }
 
         .container {
-            max-width: 920px;
+            max-width: 780px;
             margin: 0 auto;
             background: var(--bg-card);
-            padding: 28px 32px;
-            border-radius: 22px;
-            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(17, 24, 39, 0.08);
+            border: 1px solid var(--border-color);
         }
 
-        /* Header */
-        .brand-header {
+        /* Top Brand Banner */
+        .top-banner {
+            background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+            color: #ffffff;
+            padding: 16px 18px;
+        }
+
+        .top-brand-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
-            padding-bottom: 18px;
-            margin-bottom: 20px;
-            border-bottom: 1px solid var(--border-color);
+            gap: 12px;
             flex-wrap: wrap;
         }
 
-        .brand-left {
+        .top-brand-left {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
         }
 
-        .brand-logo-wrap {
-            width: 68px;
-            height: 68px;
-            border-radius: 16px;
+        .logo-chip {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
             background: #ffffff;
-            border: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 6px;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+            padding: 4px;
             flex-shrink: 0;
         }
 
-        .brand-logo-img {
-            max-height: 54px;
-            max-width: 56px;
+        .logo-chip img {
+            max-width: 40px;
+            max-height: 40px;
             width: auto;
             height: auto;
             object-fit: contain;
         }
 
-        .brand-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--primary-soft);
-            color: var(--primary-dark);
-            border: 1px solid #bfdbfe;
-            padding: 3px 10px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 700;
-            margin-bottom: 4px;
-        }
-
-        h2 {
-            color: var(--text-main);
-            margin: 0;
-            font-size: 22px;
+        .top-title {
+            font-size: 18px;
             font-weight: 800;
+            margin: 0;
             letter-spacing: -0.2px;
         }
 
-        .subtitle {
-            color: var(--text-muted);
-            font-size: 13px;
-            margin: 2px 0 0 0;
+        .top-sub {
+            font-size: 12px;
+            opacity: 0.92;
+            margin-top: 2px;
         }
 
-        .brand-pill-status {
-            background: #f0fdf4;
-            color: #15803d;
-            border: 1px solid #bbf7d0;
-            padding: 7px 14px;
+        .status-strip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .status-pill {
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+            padding: 5px 11px;
             border-radius: 999px;
             font-size: 12px;
             font-weight: 700;
         }
 
-        /* Mode Tabs */
-        .mode-tabs {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
+        .section-bar {
+            background: #7f1d1d;
+            color: #ffffff;
+            padding: 9px 16px;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
             gap: 8px;
-            background: var(--bg-subtle);
-            padding: 7px;
-            border-radius: 16px;
-            border: 1px solid var(--border-color);
-            margin-bottom: 22px;
+            flex-wrap: wrap;
         }
 
-        .mode-tab-btn {
-            border: 1px solid transparent;
-            background: transparent;
-            color: var(--text-body);
-            padding: 11px 10px;
+        .body-pad {
+            padding: 16px;
+        }
+
+        /* 2-Column Big Tile Menu */
+        .tile-menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .menu-tile-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            text-align: left;
+            background: var(--bg-soft);
+            border: 1px solid var(--border-color);
             border-radius: 12px;
+            padding: 13px 14px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .menu-tile-btn:hover {
+            background: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .menu-tile-btn.active {
+            background: var(--accent);
+            border-color: var(--accent-dark);
+            color: #ffffff;
+            box-shadow: 0 6px 14px rgba(185, 28, 28, 0.22);
+        }
+
+        .menu-tile-btn.wide-tile {
+            grid-column: span 2;
+            justify-content: center;
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+
+        .menu-tile-btn.wide-tile.active {
+            background: var(--accent);
+            border-color: var(--accent-dark);
+            color: #ffffff;
+        }
+
+        /* Summary Notice Banner */
+        .notice-banner {
+            background: var(--accent-soft);
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            border-radius: 12px;
+            padding: 11px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .notice-link-btn {
+            background: #ffffff;
+            border: 1px solid #fca5a5;
+            color: #b91c1c;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Action Pair Buttons */
+        .action-pair-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .btn-red-solid {
+            background: var(--accent);
+            color: #ffffff;
+            border: none;
+            border-radius: 11px;
+            padding: 11px 14px;
             font-size: 13px;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.16s ease;
-            white-space: nowrap;
+            width: 100%;
         }
 
-        .mode-tab-btn:hover {
+        .btn-white-outline {
             background: #ffffff;
             color: var(--text-main);
-            border-color: var(--border-color);
+            border: 1px solid var(--border-strong);
+            border-radius: 11px;
+            padding: 11px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
         }
 
-        .mode-tab-btn.active {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            color: #ffffff;
-            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+        /* Bottom Stat Cards */
+        .bottom-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
         }
 
-        /* Form Layout */
-        .form-panel {
+        .stat-box-card {
             background: var(--bg-soft);
             border: 1px solid var(--border-color);
-            border-radius: 18px;
-            padding: 22px;
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .stat-box-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-body);
+            margin-bottom: 4px;
+        }
+
+        .stat-box-val {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        /* Form & Inputs */
+        .form-card {
+            background: var(--bg-soft);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
         }
 
         .form-grid-2 {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 14px;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
         }
 
         label {
             display: block;
-            margin-bottom: 7px;
-            font-weight: 700;
+            margin-bottom: 6px;
             font-size: 13px;
+            font-weight: 700;
             color: var(--text-body);
         }
 
         input, select {
             width: 100%;
-            padding: 11px 14px;
+            padding: 10px 12px;
             border: 1px solid var(--border-strong);
-            border-radius: 11px;
+            border-radius: 10px;
             font-size: 14px;
-            background-color: #ffffff;
+            background: #ffffff;
             color: var(--text-main);
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         input:focus, select:focus {
             outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
         }
 
         input:disabled, select:disabled, button:disabled {
@@ -213,18 +326,17 @@
             cursor: not-allowed;
         }
 
-        /* Quantity Error Box */
+        /* Quantity Red Alert Box */
         .qty-field-box {
-            padding: 12px 14px;
-            border-radius: 13px;
+            padding: 10px 12px;
+            border-radius: 12px;
             border: 1px solid transparent;
-            background-color: transparent;
-            transition: all 0.15s ease;
+            transition: all 0.14s ease;
         }
 
         .qty-field-box.qty-error-box {
-            border: 3px solid var(--danger);
-            background-color: #fef2f2;
+            border: 3px solid var(--accent);
+            background: #fef2f2;
         }
 
         .qty-label-row {
@@ -232,8 +344,8 @@
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 7px;
+            gap: 6px;
+            margin-bottom: 6px;
         }
 
         .qty-label-row label {
@@ -245,20 +357,18 @@
             color: #b91c1c;
             background: #fee2e2;
             border: 1px solid #fca5a5;
-            padding: 2px 9px;
+            padding: 2px 8px;
             border-radius: 999px;
             font-size: 12px;
             font-weight: 700;
         }
 
         input.qty-error, input.qty-error:focus {
-            border: 2px solid var(--danger);
-            background-color: #ffffff;
+            border: 2px solid var(--accent);
+            background: #ffffff;
             color: #991b1b;
-            box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15);
         }
 
-        /* Unit Presets */
         .unit-preset-row {
             display: flex;
             gap: 8px;
@@ -270,124 +380,108 @@
             border: 1px solid var(--border-strong);
             background: #ffffff;
             color: var(--text-body);
-            padding: 6px 15px;
+            padding: 6px 14px;
             border-radius: 999px;
             font-size: 12px;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .unit-preset-btn:hover:not(:disabled) {
-            border-color: var(--primary);
-            color: var(--primary);
-            background: var(--primary-soft);
         }
 
         .unit-preset-btn.active {
-            background: var(--primary);
-            border-color: var(--primary);
+            background: var(--blue);
+            border-color: var(--blue);
             color: #ffffff;
         }
 
-        /* Buttons */
         .btn-submit {
             width: 100%;
-            background: linear-gradient(135deg, var(--success) 0%, var(--success-dark) 100%);
+            background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
             color: #ffffff;
-            padding: 14px 18px;
+            padding: 13px 16px;
             border: none;
             border-radius: 12px;
             font-size: 15px;
             font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 10px 20px rgba(21, 128, 61, 0.22);
-            transition: transform 0.12s ease, filter 0.15s ease;
-            margin-top: 8px;
-        }
-
-        .btn-submit:hover:not(:disabled) {
-            filter: brightness(1.04);
-            transform: translateY(-1px);
+            margin-top: 4px;
         }
 
         .btn-scanner {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
             color: #ffffff;
-            padding: 11px 16px;
+            padding: 10px 14px;
             border: none;
-            border-radius: 11px;
+            border-radius: 10px;
             cursor: pointer;
             font-weight: 700;
-            margin-bottom: 10px;
             width: 100%;
+            margin-bottom: 8px;
         }
 
         .btn-outbound-scan {
-            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
             color: #ffffff;
-            padding: 11px 16px;
+            padding: 10px 14px;
             border: none;
-            border-radius: 11px;
+            border-radius: 10px;
             cursor: pointer;
             font-weight: 700;
-            margin-bottom: 10px;
             width: 100%;
+            margin-bottom: 8px;
         }
 
         .btn-search {
-            background: linear-gradient(135deg, #f59e0b 0%, var(--warning) 100%);
+            background: var(--warning);
             color: #ffffff;
-            padding: 10px 16px;
+            padding: 10px 14px;
             border: none;
-            border-radius: 11px;
+            border-radius: 10px;
             cursor: pointer;
             font-weight: 700;
-            min-width: 118px;
-            white-space: nowrap;
+            min-width: 110px;
         }
 
         .btn-reset-loc {
-            background-color: var(--danger);
+            background: var(--accent);
             color: #ffffff;
-            padding: 8px 14px;
+            padding: 7px 12px;
             border: none;
-            border-radius: 9px;
+            border-radius: 8px;
             cursor: pointer;
             font-weight: 700;
             font-size: 12px;
-            margin-top: 10px;
+            margin-top: 8px;
         }
 
-        /* Banners & Alerts */
+        /* Info & Alert Boxes */
         .location-box {
-            padding: 13px 16px;
-            border-radius: 13px;
-            margin-bottom: 14px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin-bottom: 12px;
             font-weight: 700;
             text-align: center;
-            font-size: 14px;
+            font-size: 13px;
         }
 
         .has-location {
-            background-color: #dcfce7;
+            background: #dcfce7;
             color: #14532d;
             border: 1px solid #86efac;
         }
 
         .no-location {
-            background-color: #fef2f2;
+            background: #fef2f2;
             color: #991b1b;
             border: 1px solid #fecaca;
         }
 
         .stock-lock-box, .outbound-alert-box {
-            background-color: #fef2f2;
+            background: #fef2f2;
             color: #991b1b;
             border: 2px solid #f87171;
-            padding: 15px 16px;
-            border-radius: 13px;
-            margin-bottom: 16px;
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 14px;
             display: none;
             font-size: 13px;
             font-weight: 700;
@@ -396,26 +490,21 @@
         .stock-lock-title {
             font-weight: 800;
             color: #b91c1c;
-            margin-bottom: 8px;
-            font-size: 14px;
+            margin-bottom: 6px;
         }
 
         .stock-item-list {
             margin: 0;
-            padding-left: 20px;
+            padding-left: 18px;
             font-weight: 600;
         }
 
-        .stock-item-list li {
-            margin-bottom: 4px;
-        }
-
         .outbound-lot-picker {
-            background-color: #f0f9ff;
+            background: #f0f9ff;
             border: 1px solid #bae6fd;
-            border-radius: 14px;
-            padding: 15px 16px;
-            margin-bottom: 16px;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
             display: none;
         }
 
@@ -423,7 +512,7 @@
             font-weight: 800;
             color: #0369a1;
             font-size: 13px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .lot-choice-btn {
@@ -433,74 +522,68 @@
             background: #ffffff;
             border: 1px solid var(--border-strong);
             border-radius: 10px;
-            padding: 10px 14px;
-            margin-bottom: 8px;
+            padding: 10px 12px;
+            margin-bottom: 7px;
             cursor: pointer;
             font-size: 13px;
             color: var(--text-main);
-            transition: all 0.14s ease;
         }
 
         .lot-choice-btn:last-child {
             margin-bottom: 0;
         }
 
-        .lot-choice-btn:hover {
-            border-color: var(--primary);
-            background: var(--primary-soft);
-        }
-
         .lot-choice-btn.selected {
             background: #dcfce7;
-            border-color: var(--success);
+            border-color: var(--green);
             color: #14532d;
             font-weight: 700;
         }
 
         .outbound-summary-box {
-            background-color: #f0fdf4;
+            background: #f0fdf4;
             border: 1px solid #86efac;
-            border-radius: 13px;
-            padding: 13px 16px;
-            margin-bottom: 14px;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
             font-size: 13px;
             color: #14532d;
             display: none;
         }
 
         .outbound-location-result {
-            background-color: var(--primary-soft);
-            padding: 12px 16px;
-            border-radius: 13px;
-            margin-bottom: 16px;
+            background: #eff6ff;
+            padding: 11px 14px;
+            border-radius: 12px;
+            margin-bottom: 14px;
             font-weight: 700;
             text-align: center;
             border: 1px solid #bfdbfe;
             color: #1e40af;
             display: none;
-            font-size: 14px;
+            font-size: 13px;
         }
 
         .alert-success {
-            background-color: #dcfce7;
+            background: #dcfce7;
             color: #14532d;
-            padding: 13px 16px;
-            border-radius: 13px;
-            margin-bottom: 18px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin-bottom: 14px;
             text-align: center;
             font-weight: 700;
             border: 1px solid #86efac;
-            font-size: 14px;
+            font-size: 13px;
         }
 
-        /* Dashboard & Search & QR Sections */
+        /* Sub-Sections */
         .dashboard-section, .search-section, .qr-label-section {
             background: var(--bg-soft);
             border: 1px solid var(--border-color);
-            border-radius: 18px;
-            padding: 20px;
+            border-radius: 14px;
+            padding: 16px;
             display: none;
-            margin-bottom: 20px;
+            margin-bottom: 14px;
         }
 
         .dashboard-header-row {
@@ -508,20 +591,19 @@
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 16px;
+            gap: 8px;
+            margin-bottom: 14px;
         }
 
         .btn-sync-balance {
-            background: linear-gradient(135deg, #0284c7 0%, var(--primary) 100%);
+            background: var(--blue);
             color: #ffffff;
             border: none;
-            border-radius: 10px;
-            padding: 9px 15px;
+            border-radius: 9px;
+            padding: 8px 13px;
             font-size: 12px;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
         }
 
         .sync-status-msg {
@@ -529,7 +611,7 @@
             font-size: 12px;
             font-weight: 700;
             padding: 8px 12px;
-            border-radius: 10px;
+            border-radius: 9px;
             display: none;
         }
 
@@ -550,41 +632,34 @@
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-            margin-bottom: 18px;
+            gap: 10px;
+            margin-bottom: 14px;
         }
 
         .kpi-card {
             background: #ffffff;
             border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 14px;
-            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+            border-radius: 12px;
+            padding: 12px;
         }
 
         .kpi-title {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
             color: var(--text-muted);
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .kpi-num {
-            font-size: 21px;
+            font-size: 18px;
             font-weight: 800;
-            color: var(--text-main);
         }
 
         .kpi-sub {
             font-size: 11px;
             color: var(--text-muted);
-            margin-top: 4px;
+            margin-top: 2px;
         }
-
-        .kpi-in { border-top: 3px solid #16a34a; }
-        .kpi-out { border-top: 3px solid #dc2626; }
-        .kpi-bal { border-top: 3px solid #2563eb; }
-        .kpi-sku { border-top: 3px solid #d97706; }
 
         .kpi-in .kpi-num { color: #15803d; }
         .kpi-out .kpi-num { color: #b91c1c; }
@@ -594,9 +669,9 @@
         .dash-card {
             background: #ffffff;
             border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 16px;
-            margin-bottom: 14px;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
         }
 
         .dash-card:last-child {
@@ -604,7 +679,7 @@
         }
 
         .dash-card-title {
-            margin: 0 0 10px 0;
+            margin: 0 0 8px 0;
             font-size: 14px;
             font-weight: 800;
             color: var(--text-main);
@@ -612,14 +687,14 @@
 
         .date-row {
             display: flex;
-            gap: 12px;
+            gap: 10px;
             margin-bottom: 10px;
         }
 
         #reader, #itemReader, #outboundReader {
             width: 100%;
-            max-width: 400px;
-            margin: 0 auto 14px auto;
+            max-width: 380px;
+            margin: 0 auto 12px auto;
             display: none;
         }
 
@@ -627,7 +702,7 @@
             width: 100%;
             overflow-x: auto;
             margin-top: 8px;
-            border-radius: 12px;
+            border-radius: 10px;
             border: 1px solid var(--border-color);
         }
 
@@ -640,77 +715,74 @@
         }
 
         .cycle-table th {
-            background-color: #1e293b;
+            background: #1f2937;
             color: #ffffff;
-            padding: 10px 12px;
+            padding: 9px 11px;
             text-align: left;
             font-weight: 700;
         }
 
         .cycle-table td {
-            padding: 9px 12px;
+            padding: 8px 11px;
             border-bottom: 1px solid var(--border-color);
-            color: var(--text-main);
         }
 
         .cycle-table tr:nth-child(even) {
-            background-color: #f8fafc;
+            background: var(--bg-soft);
         }
 
-        .tag-status-inbound { background-color: #dcfce7; color: #14532d; padding: 3px 9px; border-radius: 999px; font-weight: 700; display: inline-block; }
-        .tag-status-outbound { background-color: #fee2e2; color: #7f1d1d; padding: 3px 9px; border-radius: 999px; font-weight: 700; display: inline-block; }
-        .tag-status-cycle { background-color: #e2e8f0; color: #334155; padding: 3px 9px; border-radius: 999px; font-weight: 700; display: inline-block; }
-        .tag-location { background-color: #ffedd5; color: #7c2d12; padding: 3px 9px; border-radius: 999px; font-weight: 700; display: inline-block; }
+        .tag-status-inbound { background: #dcfce7; color: #14532d; padding: 2px 8px; border-radius: 999px; font-weight: 700; display: inline-block; }
+        .tag-status-outbound { background: #fee2e2; color: #7f1d1d; padding: 2px 8px; border-radius: 999px; font-weight: 700; display: inline-block; }
+        .tag-status-cycle { background: #e5e7eb; color: #374151; padding: 2px 8px; border-radius: 999px; font-weight: 700; display: inline-block; }
+        .tag-location { background: #ffedd5; color: #7c2d12; padding: 2px 8px; border-radius: 999px; font-weight: 700; display: inline-block; }
 
-        .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
-        .summary-card { padding: 12px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--bg-soft); }
-        .summary-label { font-size: 12px; color: #475569; margin-bottom: 4px; }
-        .summary-value { font-size: 17px; font-weight: 800; }
+        .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+        .summary-card { padding: 11px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg-soft); }
+        .summary-label { font-size: 12px; color: #4b5563; margin-bottom: 3px; }
+        .summary-value { font-size: 16px; font-weight: 800; }
         .summary-in { background: #f0fdf4; border-color: #86efac; color: #14532d; }
         .summary-out { background: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
         .summary-net { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
 
-        .item-breakdown-box { margin-top: 10px; padding: 12px; background: var(--bg-soft); border: 1px solid var(--border-color); border-radius: 12px; font-size: 12px; }
+        .item-breakdown-box { margin-top: 10px; padding: 11px; background: var(--bg-soft); border: 1px solid var(--border-color); border-radius: 10px; font-size: 12px; }
         .item-breakdown-box ul { margin: 6px 0 0 0; padding-left: 18px; }
         .item-breakdown-box li { margin-bottom: 4px; }
 
-        /* QR Label */
-        .qr-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .qr-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 
         .printable-label-card {
             border: 2px solid var(--text-main);
-            border-radius: 14px;
-            background: #ffffff;
-            padding: 20px;
-            display: flex;
-            gap: 22px;
-            align-items: center;
-            margin-top: 16px;
-        }
-
-        .printable-label-qr { width: 200px; height: 200px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .printable-label-qr img, .printable-label-qr canvas { width: 200px !important; height: 200px !important; display: block; }
-        .printable-label-info { font-size: 15px; line-height: 1.65; color: var(--text-main); word-break: break-word; flex: 1; }
-        .label-logo-row { margin-bottom: 8px; }
-        .label-logo-img { max-height: 48px; width: auto; object-fit: contain; display: block; }
-
-        .btn-print-label {
-            width: 100%;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            color: #ffffff;
-            padding: 13px;
-            border: none;
             border-radius: 12px;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
+            background: #ffffff;
+            padding: 18px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
             margin-top: 14px;
         }
 
-        @media (max-width: 780px) {
-            .container { padding: 20px 16px; border-radius: 16px; }
-            .brand-header { flex-direction: column; align-items: flex-start; }
-            .mode-tabs { grid-template-columns: repeat(2, 1fr); }
+        .printable-label-qr { width: 190px; height: 190px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .printable-label-qr img, .printable-label-qr canvas { width: 190px !important; height: 190px !important; display: block; }
+        .printable-label-info { font-size: 15px; line-height: 1.6; color: var(--text-main); word-break: break-word; flex: 1; }
+        .label-logo-row { margin-bottom: 8px; }
+        .label-logo-img { max-height: 46px; width: auto; object-fit: contain; display: block; }
+
+        .btn-print-label {
+            width: 100%;
+            background: var(--blue);
+            color: #ffffff;
+            padding: 12px;
+            border: none;
+            border-radius: 11px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 680px) {
+            body { padding: 8px; }
+            .container { border-radius: 14px; }
             .kpi-grid { grid-template-columns: repeat(2, 1fr); }
             .form-grid-2, .qr-grid-2, .summary-grid, .date-row { grid-template-columns: 1fr; flex-direction: column; }
             .printable-label-card { flex-direction: column; text-align: center; }
@@ -720,423 +792,458 @@
 </head>
 <body>
     <div class="container">
-        <div class="brand-header">
-            <div class="brand-left">
-                <div class="brand-logo-wrap">
-                    <img src="/static/logo.png" alt="PERFECT EARTH Logo" class="brand-logo-img" onerror="this.style.display='none';">
-                </div>
-                <div>
-                    <div class="brand-badge">WAREHOUSE MANAGEMENT SYSTEM</div>
-                    <h2>ระบบ WMS คลังสินค้า</h2>
-                    <div class="subtitle">บริษัท ชาช่าไทย จำกัด เชียงราย</div>
-                </div>
-            </div>
-            <div class="brand-pill-status">● Warehouse_Chacha Connected</div>
-        </div>
-
-        <div class="mode-tabs" id="modeTabs">
-            <button type="button" class="mode-tab-btn active" data-mode="Inbound" onclick="selectModeTab('Inbound')">📥 Inbound</button>
-            <button type="button" class="mode-tab-btn" data-mode="Outbound" onclick="selectModeTab('Outbound')">📤 Outbound</button>
-            <button type="button" class="mode-tab-btn" data-mode="Cycle Count" onclick="selectModeTab('Cycle Count')">📋 Cycle Count</button>
-            <button type="button" class="mode-tab-btn" data-mode="Dashboard" onclick="selectModeTab('Dashboard')">📊 Dashboard</button>
-            <button type="button" class="mode-tab-btn" data-mode="Create QR Label" onclick="selectModeTab('Create QR Label')">🏷️ QR Label</button>
-        </div>
-
-        {% if success %}
-            <div class="alert-success">
-                ✅ บันทึกข้อมูลเข้าสู่ระบบ Google Sheets เรียบร้อยแล้ว!
-            </div>
-        {% endif %}
-
-        <div class="dashboard-section" id="dashboardSection">
-            <div class="dashboard-header-row">
-                <h3 style="margin: 0; color: #0f172a; font-size: 16px;">📊 แดชบอร์ดสรุปสต็อกคลังสินค้า (DATA_WH)</h3>
-                <button type="button" class="btn-sync-balance" id="btnSyncBalance" onclick="refreshAndSyncBalance()">
-                    🔄 รีเฟรชและอัปเดต Balance ใน Google Sheets
-                </button>
-                <div class="sync-status-msg" id="syncStatusMsg"></div>
-            </div>
-
-            <div class="kpi-grid">
-                <div class="kpi-card kpi-in">
-                    <div class="kpi-title">ยอดรับเข้าสะสม</div>
-                    <div class="kpi-num">+{{ dashboard_stats.total_inbound }}</div>
-                    <div class="kpi-sub">Inbound ทั้งหมด</div>
-                </div>
-                <div class="kpi-card kpi-out">
-                    <div class="kpi-title">ยอดเบิกออกสะสม</div>
-                    <div class="kpi-num">-{{ dashboard_stats.total_outbound }}</div>
-                    <div class="kpi-sub">Outbound ทั้งหมด</div>
-                </div>
-                <div class="kpi-card kpi-bal">
-                    <div class="kpi-title">ยอดคงเหลือรวม</div>
-                    <div class="kpi-num">{{ dashboard_stats.total_balance }}</div>
-                    <div class="kpi-sub">สินค้าพร้อมเบิกจ่าย</div>
-                </div>
-                <div class="kpi-card kpi-sku">
-                    <div class="kpi-title">รหัสสินค้าคงเหลือ / ล็อกที่ใช้งาน</div>
-                    <div class="kpi-num">{{ dashboard_stats.active_skus }} / {{ dashboard_stats.occupied_locations }}</div>
-                    <div class="kpi-sub">SKU คงเหลือ / Location ที่มีของ</div>
-                </div>
-            </div>
-
-            <div class="dash-card">
-                <div class="dash-card-title">📦 สรุปยอดคงเหลือแยกตามรหัสสินค้าและหน่วย</div>
-                <div class="table-responsive">
-                    <table class="cycle-table">
-                        <thead>
-                            <tr>
-                                <th>รหัสสินค้า</th>
-                                <th>ชื่อสินค้า</th>
-                                <th style="text-align: right;">รับเข้า</th>
-                                <th style="text-align: right;">เบิกออก</th>
-                                <th style="text-align: right;">คงเหลือ</th>
-                                <th>หน่วย</th>
-                                <th>พิกัดรับเข้า</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% if dashboard_items %}
-                                {% for d in dashboard_items %}
-                                    <tr>
-                                        <td><b>{{ d.item_code }}</b></td>
-                                        <td>{{ d.product_name }}</td>
-                                        <td style="text-align: right; color: #15803d; font-weight: 700;">{{ d.inbound }}</td>
-                                        <td style="text-align: right; color: #b91c1c; font-weight: 700;">{{ d.outbound }}</td>
-                                        <td style="text-align: right; color: #1d4ed8; font-weight: 800;">{{ d.balance }}</td>
-                                        <td><b>{{ d.unit }}</b></td>
-                                        <td style="color: #475569;">{{ d.locations }}</td>
-                                    </tr>
-                                {% endfor %}
-                            {% else %}
-                                <tr><td colspan="7" style="text-align: center; color: #64748b;">ยังไม่มีข้อมูลสินค้าในชีต DATA_WH</td></tr>
-                            {% endif %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="dash-card">
-                <div class="dash-card-title">📍 รายการพิกัด / ล็อกที่มีสินค้าคงเหลืออยู่ปัจจุบัน</div>
-                <div class="table-responsive">
-                    <table class="cycle-table">
-                        <thead>
-                            <tr>
-                                <th>พิกัด (Location)</th>
-                                <th>รหัสสินค้า</th>
-                                <th>ชื่อสินค้า</th>
-                                <th>ล็อต (Lot)</th>
-                                <th style="text-align: right;">คงเหลือ</th>
-                                <th>หน่วย</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% if location_summary %}
-                                {% for loc_item in location_summary %}
-                                    <tr>
-                                        <td><span class="tag-location">📍 {{ loc_item.location }}</span></td>
-                                        <td><b>{{ loc_item.item_code }}</b></td>
-                                        <td>{{ loc_item.product_name }}</td>
-                                        <td style="color: #b45309; font-weight: 700;">{{ loc_item.lot_serial }}</td>
-                                        <td style="text-align: right; color: #15803d; font-weight: 800;">{{ loc_item.balance }}</td>
-                                        <td><b>{{ loc_item.unit }}</b></td>
-                                    </tr>
-                                {% endfor %}
-                            {% else %}
-                                <tr><td colspan="6" style="text-align: center; color: #64748b;">ไม่มีล็อกที่มียอดคงเหลือค้างอยู่</td></tr>
-                            {% endif %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="dash-card">
-                <div class="dash-card-title">🕒 ความเคลื่อนไหวล่าสุด (10 รายการล่าสุด)</div>
-                <div class="table-responsive">
-                    <table class="cycle-table">
-                        <thead>
-                            <tr>
-                                <th>วัน-เวลา</th>
-                                <th>สถานะ</th>
-                                <th>พิกัด</th>
-                                <th>รหัสสินค้า</th>
-                                <th>Lot</th>
-                                <th style="text-align: right;">จำนวน</th>
-                                <th>หน่วย</th>
-                                <th style="text-align: right;">Balance</th>
-                                <th>หน่วย (Bal)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% if recent_movements %}
-                                {% for mv in recent_movements %}
-                                    <tr>
-                                        <td style="color: #64748b;">{{ mv.timestamp }}</td>
-                                        <td>
-                                            {% if mv.status == 'Inbound' %}
-                                                <span class="tag-status-inbound">Inbound</span>
-                                            {% elif mv.status == 'Outbound' %}
-                                                <span class="tag-status-outbound">Outbound</span>
-                                            {% else %}
-                                                <span class="tag-status-cycle">{{ mv.status }}</span>
-                                            {% endif %}
-                                        </td>
-                                        <td><b>{{ mv.location }}</b></td>
-                                        <td><b>{{ mv.item_code }}</b></td>
-                                        <td style="color: #b45309; font-weight: 700;">{{ mv.lot_serial }}</td>
-                                        <td style="text-align: right; font-weight: 700;">{{ mv.quantity }}</td>
-                                        <td>{{ mv.unit }}</td>
-                                        <td style="text-align: right; color: #15803d; font-weight: 800;">{{ mv.balance }}</td>
-                                        <td style="color: #15803d; font-weight: 600;">{{ mv.balance_unit }}</td>
-                                    </tr>
-                                {% endfor %}
-                            {% else %}
-                                <tr><td colspan="9" style="text-align: center; color: #64748b;">ยังไม่มีความเคลื่อนไหว</td></tr>
-                            {% endif %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <div class="search-section" id="searchSection">
-            <h3 style="margin-top: 0; color: #1e40af; font-size: 16px;">🔍 ค้นหาประวัติและผลตรวจนับ (Cycle Count)</h3>
-            <form action="/" method="GET">
-                <div class="form-group" style="margin-bottom: 10px;">
-                    <label style="font-size: 13px;">คำค้นหา (Item Code, ชื่อสินค้า, Lot หรือ Location):</label>
-                    <input type="text" name="q" placeholder="เช่น BP010001, LOT หรือ W01E0111" value="{{ search_query }}">
-                </div>
-                <div class="date-row">
-                    <div style="flex: 1;">
-                        <label style="font-size: 13px;">ตั้งแต่วันที่:</label>
-                        <input type="date" name="start_date" value="{{ start_date }}">
+        <div class="top-banner">
+            <div class="top-brand-row">
+                <div class="top-brand-left">
+                    <div class="logo-chip">
+                        <img src="/static/logo.png" alt="PERFECT EARTH Logo" onerror="this.style.display='none';">
                     </div>
-                    <div style="flex: 1;">
-                        <label style="font-size: 13px;">ถึงวันที่:</label>
-                        <input type="date" name="end_date" value="{{ end_date }}">
+                    <div>
+                        <h2 class="top-title">ระบบ WMS คลังสินค้า</h2>
+                        <div class="top-sub">บริษัท ชาช่าไทย จำกัด เชียงราย • Google Sheets Sync</div>
                     </div>
                 </div>
-                <button type="submit" style="width: 100%; background-color: #2563eb; color: white; padding: 11px; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; margin-top: 6px;">ค้นหาประวัติ</button>
-            </form>
+                <span class="status-pill">● พร้อมใช้งาน</span>
+            </div>
 
-            {% if search_query or start_date or end_date %}
-                <div style="margin-top: 16px; background: white; padding: 14px; border-radius: 12px; border: 1px solid var(--border-strong);">
-                    <strong style="font-size: 13px;">ผลการค้นหา (พบ {{ search_results|length }} รายการ):</strong>
-                    {% if search_results %}
-                        <div class="table-responsive">
-                            <table class="cycle-table">
-                                <thead>
-                                    <tr>
-                                        <th>วัน-เวลา</th>
-                                        <th>สถานะ</th>
-                                        <th>พิกัด (Location)</th>
-                                        <th>รหัสสินค้า</th>
-                                        <th>ชื่อสินค้า</th>
-                                        <th>ล็อตสินค้า (Lot)</th>
-                                        <th style="text-align: right;">จำนวน</th>
-                                        <th>หน่วย</th>
-                                        <th style="text-align: right;">Balance</th>
-                                        <th>หน่วย (Balance)</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for item in search_results %}
-                                        <tr>
-                                            <td style="color: #64748b;">{{ item.timestamp }}</td>
-                                            <td>
-                                                {% if item.status == 'Inbound' %}
-                                                    <span class="tag-status-inbound">Inbound</span>
-                                                {% elif item.status == 'Outbound' %}
-                                                    <span class="tag-status-outbound">Outbound</span>
-                                                {% else %}
-                                                    <span class="tag-status-cycle">{{ item.status }}</span>
-                                                {% endif %}
-                                            </td>
-                                            <td><span class="tag-location">📍 {{ item.location }}</span></td>
-                                            <td><b>{{ item.item_code }}</b></td>
-                                            <td>{{ item.product_name }}</td>
-                                            <td style="color: #b45309; font-weight: bold;">{{ item.lot_serial }}</td>
-                                            <td style="text-align: right; font-weight: bold; color: #1d4ed8;">{{ item.quantity }}</td>
-                                            <td style="color: #475569;">{{ item.unit }}</td>
-                                            <td style="text-align: right; font-weight: bold; color: #15803d;">{{ item.balance }}</td>
-                                            <td style="color: #15803d; font-weight: 600;">{{ item.balance_unit }}</td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                        <div id="searchSummaryContainer"></div>
-                    {% else %}
-                        <p style="color: #dc2626; margin-top: 8px; margin-bottom: 0; font-size: 13px;">❌ ไม่พบข้อมูลตามเงื่อนไขดังกล่าว</p>
-                    {% endif %}
+            <div class="status-strip">
+                <span class="status-pill">📦 SKU คงเหลือ: {{ dashboard_stats.active_skus }}</span>
+                <span class="status-pill">📍 ล็อกที่ใช้งาน: {{ dashboard_stats.occupied_locations }}</span>
+                <span class="status-pill">📊 ยอดคงเหลือรวม: {{ dashboard_stats.total_balance }}</span>
+            </div>
+        </div>
+
+        <div class="section-bar">
+            <span>ระบบสต็อก / สต็อกสินค้า — ตรวจเช็กยอดคงเหลือ &amp; ควบคุมการเบิกจ่าย</span>
+            <span>DATA_WH • Balance &amp; Unit</span>
+        </div>
+
+        <div class="body-pad">
+            <div class="tile-menu-grid" id="modeTabs">
+                <button type="button" class="menu-tile-btn active" data-mode="Inbound" onclick="selectModeTab('Inbound')">📥 รับเข้า (Inbound)</button>
+                <button type="button" class="menu-tile-btn" data-mode="Outbound" onclick="selectModeTab('Outbound')">📤 เบิกออก (Outbound)</button>
+                <button type="button" class="menu-tile-btn" data-mode="Cycle Count" onclick="selectModeTab('Cycle Count')">📋 ตรวจนับ / ค้นหาประวัติ</button>
+                <button type="button" class="menu-tile-btn" data-mode="Dashboard" onclick="selectModeTab('Dashboard')">📊 สรุปสต็อก / แดชบอร์ด</button>
+                <button type="button" class="menu-tile-btn wide-tile" data-mode="Create QR Label" onclick="selectModeTab('Create QR Label')">🏷️ สร้าง &amp; ปริ้นป้าย QR Code แปะสินค้า</button>
+            </div>
+
+            <div class="notice-banner" id="stockNoticeBanner">
+                <span>🔔 ตรวจเช็กสต็อกอัตโนมัติ: สินค้าที่เบิกหมดแล้วจะไม่ขึ้นให้เบิก และหากกรอกเกินยอดคงเหลือจะขึ้นกรอบแดงทันที</span>
+                <button type="button" class="notice-link-btn" onclick="selectModeTab('Dashboard')">ดูสรุปคงเหลือ</button>
+            </div>
+
+            <div class="action-pair-grid">
+                <button type="button" class="btn-red-solid" id="btnQuickSyncBalance" onclick="refreshAndSyncBalance()">🔄 อัปเดต Balance ใน Sheets</button>
+                <button type="button" class="btn-white-outline" onclick="selectModeTab('Cycle Count')">🔍 ค้นหารายการย้อนหลัง</button>
+            </div>
+
+            <div class="bottom-stats-grid">
+                <div class="stat-box-card">
+                    <div class="stat-box-label">รหัสสินค้าคงเหลือ (SKU)</div>
+                    <div class="stat-box-val">{{ dashboard_stats.active_skus }}</div>
+                </div>
+                <div class="stat-box-card">
+                    <div class="stat-box-label">ยอดคงเหลือรวมในคลัง</div>
+                    <div class="stat-box-val">{{ dashboard_stats.total_balance }}</div>
+                </div>
+            </div>
+
+            {% if success %}
+                <div class="alert-success">
+                    ✅ บันทึกข้อมูลเข้าสู่ระบบ Google Sheets เรียบร้อยแล้ว!
                 </div>
             {% endif %}
-        </div>
 
-        <div id="inboundLocationContainer">
-            <div class="location-box {% if location %}has-location{% else %}no-location{% endif %}">
-                📍 ตำแหน่งล็อกสินค้า (สแกนครั้งที่ 1):
-                <span>{% if location %}{{ location }}{% else %}ยังไม่ได้ระบุพิกัด (กรุณาสแกน QR Code ล็อกสินค้าก่อน){% endif %}</span>
-            </div>
-
-            <div class="stock-lock-box" id="stockLockBox">
-                <div class="stock-lock-title" id="stockLockTitle">🚫 ล็อกนี้มีสินค้าอยู่แล้ว ไม่สามารถกรอกหรือสแกนเพิ่มได้</div>
-                <ul class="stock-item-list" id="stockLockList"></ul>
-                <button type="button" class="btn-reset-loc" onclick="resetInboundLocation()">🔄 สแกนล็อกอื่นใหม่</button>
-            </div>
-
-            <div class="form-group" id="inboundScannerBtnGroup">
-                <button type="button" class="btn-scanner" id="btnScanLocation" onclick="startLocationScanner()">📷 สแกนครั้งที่ 1: สแกน QR Code ล็อกสินค้า</button>
-                <div id="reader"></div>
-            </div>
-        </div>
-
-        <div class="outbound-lot-picker" id="outboundLotPicker">
-            <div class="outbound-lot-title">📦 เลือกรายการ Lot สินค้าที่ต้องการเบิกจ่าย:</div>
-            <div id="outboundLotChoices"></div>
-        </div>
-
-        <div class="outbound-summary-box" id="outboundSummaryBox">
-            <div><b>📋 ข้อมูลสินค้าที่เลือกเบิกจ่าย:</b></div>
-            <div style="margin-top: 4px;">
-                รหัสสินค้า: <b id="sumItemCode">-</b> | ชื่อสินค้า: <b id="sumProductName">-</b><br>
-                Lot: <b id="sumLotSerial" style="color: #b45309;">-</b> | Location: <b id="sumLocation">-</b> | หน่วย: <b id="sumUnit">-</b>
-            </div>
-        </div>
-
-        <div class="outbound-location-result" id="outboundLocationBox">
-            📍 พิกัดจัดเก็บสินค้า (Location): <b id="foundLocationText" style="color: #15803d; font-size: 16px;">-</b>
-        </div>
-
-        <div class="outbound-alert-box" id="outboundAlertBox"></div>
-
-        <div class="form-panel" id="mainFormPanel">
-            <form action="/submit" method="POST" id="wmsForm" onsubmit="return handleFormSubmit()">
-                <input type="hidden" name="location" id="formLocationInput" value="{{ location }}">
-
-                <div class="form-group">
-                    <label>สถานะการทำรายการ (Status):</label>
-                    <select name="status" id="statusSelect" onchange="handleStatusChange()">
-                        <option value="Inbound" selected>Inbound (นำเข้าจัดเก็บเข้าล็อก)</option>
-                        <option value="Outbound">Outbound (เบิกจ่ายสินค้า)</option>
-                        <option value="Cycle Count">Cycle Count (ตรวจนับสต็อก)</option>
-                        <option value="Dashboard">Dashboard (แดชบอร์ดสรุปสต็อก)</option>
-                        <option value="Create QR Label">Create QR Label (สร้าง & ปริ้น QR Code แปะสินค้า)</option>
-                    </select>
+            <div class="dashboard-section" id="dashboardSection">
+                <div class="dashboard-header-row">
+                    <h3 style="margin: 0; color: #111827; font-size: 15px;">📊 แดชบอร์ดสรุปสต็อกคลังสินค้า (DATA_WH)</h3>
+                    <button type="button" class="btn-sync-balance" id="btnSyncBalance" onclick="refreshAndSyncBalance()">
+                        🔄 รีเฟรชและอัปเดต Balance ใน Google Sheets
+                    </button>
+                    <div class="sync-status-msg" id="syncStatusMsg"></div>
                 </div>
 
-                <div class="qr-label-section" id="qrLabelSection">
-                    <h3 style="margin-top: 0; color: #0f172a; font-size: 16px;">🏷️ สร้างและปริ้นป้าย QR Code แปะบนสินค้า (ดึงจาก Google Sheets: Master_code)</h3>
-
-                    <div class="qr-grid-2">
-                        <div class="form-group" style="margin-bottom: 10px;">
-                            <label>Item Code:</label>
-                            <div style="display: flex; gap: 6px;">
-                                <input type="text" id="qrItemCode" placeholder="เช่น BP010001" onchange="fetchMasterForQR()">
-                                <button type="button" onclick="fetchMasterForQR()" style="background:#2563eb;color:white;border:none;border-radius:10px;padding:0 14px;cursor:pointer;font-weight:700;">ดึง</button>
-                            </div>
-                        </div>
-                        <div class="form-group" style="margin-bottom: 10px;">
-                            <label>Lot Serial (YYYYMMDD):</label>
-                            <input type="text" id="qrLotSerial" placeholder="เช่น 20261124" oninput="updateQRLabelPreview()">
-                        </div>
+                <div class="kpi-grid">
+                    <div class="kpi-card kpi-in">
+                        <div class="kpi-title">ยอดรับเข้าสะสม</div>
+                        <div class="kpi-num">+{{ dashboard_stats.total_inbound }}</div>
+                        <div class="kpi-sub">Inbound ทั้งหมด</div>
                     </div>
+                    <div class="kpi-card kpi-out">
+                        <div class="kpi-title">ยอดเบิกออกสะสม</div>
+                        <div class="kpi-num">-{{ dashboard_stats.total_outbound }}</div>
+                        <div class="kpi-sub">Outbound ทั้งหมด</div>
+                    </div>
+                    <div class="kpi-card kpi-bal">
+                        <div class="kpi-title">ยอดคงเหลือรวม</div>
+                        <div class="kpi-num">{{ dashboard_stats.total_balance }}</div>
+                        <div class="kpi-sub">สินค้าพร้อมเบิกจ่าย</div>
+                    </div>
+                    <div class="kpi-card kpi-sku">
+                        <div class="kpi-title">SKU / ล็อกที่ใช้งาน</div>
+                        <div class="kpi-num">{{ dashboard_stats.active_skus }} / {{ dashboard_stats.occupied_locations }}</div>
+                        <div class="kpi-sub">คงเหลือ / พิกัด</div>
+                    </div>
+                </div>
 
+                <div class="dash-card">
+                    <div class="dash-card-title">📦 สรุปยอดคงเหลือแยกตามรหัสสินค้าและหน่วย</div>
+                    <div class="table-responsive">
+                        <table class="cycle-table">
+                            <thead>
+                                <tr>
+                                    <th>รหัสสินค้า</th>
+                                    <th>ชื่อสินค้า</th>
+                                    <th style="text-align: right;">รับเข้า</th>
+                                    <th style="text-align: right;">เบิกออก</th>
+                                    <th style="text-align: right;">คงเหลือ</th>
+                                    <th>หน่วย</th>
+                                    <th>พิกัดรับเข้า</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if dashboard_items %}
+                                    {% for d in dashboard_items %}
+                                        <tr>
+                                            <td><b>{{ d.item_code }}</b></td>
+                                            <td>{{ d.product_name }}</td>
+                                            <td style="text-align: right; color: #15803d; font-weight: 700;">{{ d.inbound }}</td>
+                                            <td style="text-align: right; color: #b91c1c; font-weight: 700;">{{ d.outbound }}</td>
+                                            <td style="text-align: right; color: #1d4ed8; font-weight: 800;">{{ d.balance }}</td>
+                                            <td><b>{{ d.unit }}</b></td>
+                                            <td style="color: #4b5563;">{{ d.locations }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr><td colspan="7" style="text-align: center; color: #6b7280;">ยังไม่มีข้อมูลสินค้าในชีต DATA_WH</td></tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="dash-card">
+                    <div class="dash-card-title">📍 รายการพิกัด / ล็อกที่มีสินค้าคงเหลืออยู่ปัจจุบัน</div>
+                    <div class="table-responsive">
+                        <table class="cycle-table">
+                            <thead>
+                                <tr>
+                                    <th>พิกัด (Location)</th>
+                                    <th>รหัสสินค้า</th>
+                                    <th>ชื่อสินค้า</th>
+                                    <th>ล็อต (Lot)</th>
+                                    <th style="text-align: right;">คงเหลือ</th>
+                                    <th>หน่วย</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if location_summary %}
+                                    {% for loc_item in location_summary %}
+                                        <tr>
+                                            <td><span class="tag-location">📍 {{ loc_item.location }}</span></td>
+                                            <td><b>{{ loc_item.item_code }}</b></td>
+                                            <td>{{ loc_item.product_name }}</td>
+                                            <td style="color: #b45309; font-weight: 700;">{{ loc_item.lot_serial }}</td>
+                                            <td style="text-align: right; color: #15803d; font-weight: 800;">{{ loc_item.balance }}</td>
+                                            <td><b>{{ loc_item.unit }}</b></td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr><td colspan="6" style="text-align: center; color: #6b7280;">ไม่มีล็อกที่มียอดคงเหลือค้างอยู่</td></tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="dash-card">
+                    <div class="dash-card-title">🕒 ความเคลื่อนไหวล่าสุด (10 รายการล่าสุด)</div>
+                    <div class="table-responsive">
+                        <table class="cycle-table">
+                            <thead>
+                                <tr>
+                                    <th>วัน-เวลา</th>
+                                    <th>สถานะ</th>
+                                    <th>พิกัด</th>
+                                    <th>รหัสสินค้า</th>
+                                    <th>Lot</th>
+                                    <th style="text-align: right;">จำนวน</th>
+                                    <th>หน่วย</th>
+                                    <th style="text-align: right;">Balance</th>
+                                    <th>หน่วย (Bal)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if recent_movements %}
+                                    {% for mv in recent_movements %}
+                                        <tr>
+                                            <td style="color: #6b7280;">{{ mv.timestamp }}</td>
+                                            <td>
+                                                {% if mv.status == 'Inbound' %}
+                                                    <span class="tag-status-inbound">Inbound</span>
+                                                {% elif mv.status == 'Outbound' %}
+                                                    <span class="tag-status-outbound">Outbound</span>
+                                                {% else %}
+                                                    <span class="tag-status-cycle">{{ mv.status }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td><b>{{ mv.location }}</b></td>
+                                            <td><b>{{ mv.item_code }}</b></td>
+                                            <td style="color: #b45309; font-weight: 700;">{{ mv.lot_serial }}</td>
+                                            <td style="text-align: right; font-weight: 700;">{{ mv.quantity }}</td>
+                                            <td>{{ mv.unit }}</td>
+                                            <td style="text-align: right; color: #15803d; font-weight: 800;">{{ mv.balance }}</td>
+                                            <td style="color: #15803d; font-weight: 600;">{{ mv.balance_unit }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr><td colspan="9" style="text-align: center; color: #6b7280;">ยังไม่มีความเคลื่อนไหว</td></tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="search-section" id="searchSection">
+                <h3 style="margin-top: 0; color: #1e3a8a; font-size: 15px;">🔍 ค้นหาประวัติและผลตรวจนับ (Cycle Count)</h3>
+                <form action="/" method="GET">
                     <div class="form-group" style="margin-bottom: 10px;">
-                        <label>Description (ชื่อ/รายละเอียดสินค้า):</label>
-                        <input type="text" id="qrDescription" placeholder="รายละเอียดสินค้า..." oninput="updateQRLabelPreview()">
+                        <label>คำค้นหา (Item Code, ชื่อสินค้า, Lot หรือ Location):</label>
+                        <input type="text" name="q" placeholder="เช่น BP010001, LOT หรือ W01E0111" value="{{ search_query }}">
                     </div>
-
-                    <div class="qr-grid-2">
-                        <div class="form-group" style="margin-bottom: 10px;">
-                            <label>Pallet No.:</label>
-                            <input type="text" id="qrPalletNo" placeholder="เลขพาเลท..." oninput="updateQRLabelPreview()">
+                    <div class="date-row">
+                        <div style="flex: 1;">
+                            <label>ตั้งแต่วันที่:</label>
+                            <input type="date" name="start_date" value="{{ start_date }}">
                         </div>
-                        <div class="form-group" style="margin-bottom: 10px;">
-                            <label>Quantity & Unit (เลือก Pack หรือ Cartons หรือกรอกเอง):</label>
-                            <div style="display: flex; gap: 6px;">
-                                <input type="number" id="qrQty" placeholder="กรอกจำนวน..." min="1" oninput="updateQRLabelPreview()">
-                                <input type="text" id="qrUnit" placeholder="Pack / Cartons" oninput="updateQRLabelPreview()">
-                            </div>
-                            <div class="unit-preset-row">
-                                <button type="button" class="unit-preset-btn" data-qr-unit="Pack" onclick="setQRUnitPreset('Pack')">Pack</button>
-                                <button type="button" class="unit-preset-btn" data-qr-unit="Cartons" onclick="setQRUnitPreset('Cartons')">Cartons</button>
-                            </div>
+                        <div style="flex: 1;">
+                            <label>ถึงวันที่:</label>
+                            <input type="date" name="end_date" value="{{ end_date }}">
                         </div>
                     </div>
+                    <button type="submit" style="width: 100%; background: var(--blue); color: #ffffff; padding: 11px; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; margin-top: 4px;">ค้นหาประวัติ</button>
+                </form>
 
-                    <div class="printable-label-card" id="printableLabelCard">
-                        <div class="printable-label-qr" id="qrCodeBox"></div>
-                        <div class="printable-label-info">
-                            <div class="label-logo-row">
-                                <img src="/static/logo.png" alt="PERFECT EARTH Logo" class="label-logo-img" onerror="this.style.display='none';">
+                {% if search_query or start_date or end_date %}
+                    <div style="margin-top: 14px; background: #ffffff; padding: 14px; border-radius: 12px; border: 1px solid var(--border-strong);">
+                        <strong style="font-size: 13px;">ผลการค้นหา (พบ {{ search_results|length }} รายการ):</strong>
+                        {% if search_results %}
+                            <div class="table-responsive">
+                                <table class="cycle-table">
+                                    <thead>
+                                        <tr>
+                                            <th>วัน-เวลา</th>
+                                            <th>สถานะ</th>
+                                            <th>พิกัด (Location)</th>
+                                            <th>รหัสสินค้า</th>
+                                            <th>ชื่อสินค้า</th>
+                                            <th>ล็อตสินค้า (Lot)</th>
+                                            <th style="text-align: right;">จำนวน</th>
+                                            <th>หน่วย</th>
+                                            <th style="text-align: right;">Balance</th>
+                                            <th>หน่วย (Balance)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in search_results %}
+                                            <tr>
+                                                <td style="color: #6b7280;">{{ item.timestamp }}</td>
+                                                <td>
+                                                    {% if item.status == 'Inbound' %}
+                                                        <span class="tag-status-inbound">Inbound</span>
+                                                    {% elif item.status == 'Outbound' %}
+                                                        <span class="tag-status-outbound">Outbound</span>
+                                                    {% else %}
+                                                        <span class="tag-status-cycle">{{ item.status }}</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td><span class="tag-location">📍 {{ item.location }}</span></td>
+                                                <td><b>{{ item.item_code }}</b></td>
+                                                <td>{{ item.product_name }}</td>
+                                                <td style="color: #b45309; font-weight: bold;">{{ item.lot_serial }}</td>
+                                                <td style="text-align: right; font-weight: bold; color: #1d4ed8;">{{ item.quantity }}</td>
+                                                <td style="color: #4b5563;">{{ item.unit }}</td>
+                                                <td style="text-align: right; font-weight: bold; color: #15803d;">{{ item.balance }}</td>
+                                                <td style="color: #15803d; font-weight: 600;">{{ item.balance_unit }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
                             </div>
-                            <div><b>Item Code:</b> <span id="lblCode">-</span></div>
-                            <div><b>Description:</b> <span id="lblDesc">-</span></div>
-                            <div><b>Lot Serial:</b> <span id="lblLot">-</span></div>
-                            <div><b>Pallet No.:</b> <span id="lblPallet">-</span></div>
-                            <div><b>Qty / Unit:</b> <span id="lblQtyUnit">-</span></div>
-                            <div><b>Reference:</b> <span id="lblRef">-</span></div>
-                        </div>
+                            <div id="searchSummaryContainer"></div>
+                        {% else %}
+                            <p style="color: #dc2626; margin-top: 8px; margin-bottom: 0; font-size: 13px;">❌ ไม่พบข้อมูลตามเงื่อนไขดังกล่าว</p>
+                        {% endif %}
                     </div>
+                {% endif %}
+            </div>
 
-                    <button type="button" class="btn-print-label" onclick="printLabelWindow()">🖨️ สั่งปริ้นป้าย QR Code พร้อมข้อมูลติดสินค้า</button>
+            <div id="inboundLocationContainer">
+                <div class="location-box {% if location %}has-location{% else %}no-location{% endif %}">
+                    📍 ตำแหน่งล็อกสินค้า (สแกนครั้งที่ 1):
+                    <span>{% if location %}{{ location }}{% else %}ยังไม่ได้ระบุพิกัด (กรุณาสแกน QR Code ล็อกสินค้าก่อน){% endif %}</span>
                 </div>
 
-                <div id="itemFieldsGroup">
+                <div class="stock-lock-box" id="stockLockBox">
+                    <div class="stock-lock-title" id="stockLockTitle">🚫 ล็อกนี้มีสินค้าอยู่แล้ว ไม่สามารถกรอกหรือสแกนเพิ่มได้</div>
+                    <ul class="stock-item-list" id="stockLockList"></ul>
+                    <button type="button" class="btn-reset-loc" onclick="resetInboundLocation()">🔄 สแกนล็อกอื่นใหม่</button>
+                </div>
+
+                <div class="form-group" id="inboundScannerBtnGroup">
+                    <button type="button" class="btn-scanner" id="btnScanLocation" onclick="startLocationScanner()">📷 สแกนครั้งที่ 1: สแกน QR Code ล็อกสินค้า</button>
+                    <div id="reader"></div>
+                </div>
+            </div>
+
+            <div class="outbound-lot-picker" id="outboundLotPicker">
+                <div class="outbound-lot-title">📦 เลือกรายการ Lot สินค้าที่ต้องการเบิกจ่าย:</div>
+                <div id="outboundLotChoices"></div>
+            </div>
+
+            <div class="outbound-summary-box" id="outboundSummaryBox">
+                <div><b>📋 ข้อมูลสินค้าที่เลือกเบิกจ่าย:</b></div>
+                <div style="margin-top: 4px;">
+                    รหัสสินค้า: <b id="sumItemCode">-</b> | ชื่อสินค้า: <b id="sumProductName">-</b><br>
+                    Lot: <b id="sumLotSerial" style="color: #b45309;">-</b> | Location: <b id="sumLocation">-</b> | หน่วย: <b id="sumUnit">-</b>
+                </div>
+            </div>
+
+            <div class="outbound-location-result" id="outboundLocationBox">
+                📍 พิกัดจัดเก็บสินค้า (Location): <b id="foundLocationText" style="color: #15803d; font-size: 15px;">-</b>
+            </div>
+
+            <div class="outbound-alert-box" id="outboundAlertBox"></div>
+
+            <div class="form-card" id="mainFormPanel">
+                <form action="/submit" method="POST" id="wmsForm" onsubmit="return handleFormSubmit()">
+                    <input type="hidden" name="location" id="formLocationInput" value="{{ location }}">
+
                     <div class="form-group">
-                        <label id="itemCodeLabel">รหัสสินค้า (Item Code):</label>
-
-                        <div id="outboundScannerInputGroup" style="display: none; margin-bottom: 8px;">
-                            <button type="button" class="btn-outbound-scan" id="btnScanOutbound" onclick="startOutboundScanner()">📷 สแกนบาร์โค้ด / QR สินค้าออก</button>
-                            <div id="outboundReader"></div>
-                        </div>
-
-                        <div style="display: flex; gap: 8px;" id="outboundSearchContainer">
-                            <input type="text" name="item_code" id="itemCodeInput" placeholder="สแกนหรือพิมพ์รหัสสินค้าเพื่อค้นหา..." style="flex: 1;">
-                            <button type="button" class="btn-search" id="btnSearchOutbound" onclick="searchOutboundLocation()">🔍 ค้นหา</button>
-                        </div>
-
-                        <div id="inboundScannerInputGroup" style="display: none; margin-top: 8px;">
-                            <button type="button" class="btn-scanner" id="btnScanItem" style="background-color: #1d4ed8; margin-bottom: 8px;" onclick="startItemScanner()">📷 สแกนครั้งที่ 2: สแกนบาร์โค้ดสินค้า</button>
-                            <div id="itemReader"></div>
-                        </div>
+                        <label>สถานะการทำรายการ (Status):</label>
+                        <select name="status" id="statusSelect" onchange="handleStatusChange()">
+                            <option value="Inbound" selected>Inbound (นำเข้าจัดเก็บเข้าล็อก)</option>
+                            <option value="Outbound">Outbound (เบิกจ่ายสินค้า)</option>
+                            <option value="Cycle Count">Cycle Count (ตรวจนับสต็อก)</option>
+                            <option value="Dashboard">Dashboard (แดชบอร์ดสรุปสต็อก)</option>
+                            <option value="Create QR Label">Create QR Label (สร้าง &amp; ปริ้น QR Code แปะสินค้า)</option>
+                        </select>
                     </div>
 
-                    <div class="form-group">
-                        <label>ชื่อสินค้า (Product Name):</label>
-                        <input type="text" name="product_name" id="productNameInput" placeholder="ชื่อสินค้า...">
-                    </div>
+                    <div class="qr-label-section" id="qrLabelSection">
+                        <h3 style="margin-top: 0; color: #111827; font-size: 15px;">🏷️ สร้างและปริ้นป้าย QR Code แปะบนสินค้า (ดึงจาก Google Sheets: Master_code)</h3>
 
-                    <div class="form-grid-2">
-                        <div class="form-group">
-                            <label>ล็อตสินค้า (Lot Serial YYYYMMDD):</label>
-                            <input type="text" name="lot_serial" id="lotSerialInput" placeholder="เลขที่ล็อตสินค้า...">
-                        </div>
-
-                        <div class="form-group">
-                            <div class="qty-field-box" id="qtyFieldBox">
-                                <div class="qty-label-row">
-                                    <label for="quantityInput">จำนวน (Quantity):</label>
-                                    <span class="qty-inline-alert" id="qtyInlineAlert">สินค้าไม่เพียงพอต่อการเบิก</span>
+                        <div class="qr-grid-2">
+                            <div class="form-group" style="margin-bottom: 10px;">
+                                <label>Item Code:</label>
+                                <div style="display: flex; gap: 6px;">
+                                    <input type="text" id="qrItemCode" placeholder="เช่น BP010001" onchange="fetchMasterForQR()">
+                                    <button type="button" onclick="fetchMasterForQR()" style="background:var(--blue);color:#ffffff;border:none;border-radius:10px;padding:0 14px;cursor:pointer;font-weight:700;">ดึง</button>
                                 </div>
-                                <input type="number" name="quantity" id="quantityInput" value="1" min="1" oninput="validateOutboundQty()" onchange="validateOutboundQty()">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 10px;">
+                                <label>Lot Serial (YYYYMMDD):</label>
+                                <input type="text" id="qrLotSerial" placeholder="เช่น 20261124" oninput="updateQRLabelPreview()">
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label>Description (ชื่อ/รายละเอียดสินค้า):</label>
+                            <input type="text" id="qrDescription" placeholder="รายละเอียดสินค้า..." oninput="updateQRLabelPreview()">
+                        </div>
+
+                        <div class="qr-grid-2">
+                            <div class="form-group" style="margin-bottom: 10px;">
+                                <label>Pallet No.:</label>
+                                <input type="text" id="qrPalletNo" placeholder="เลขพาเลท..." oninput="updateQRLabelPreview()">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 10px;">
+                                <label>Quantity &amp; Unit (เลือก Pack หรือ Cartons หรือกรอกเอง):</label>
+                                <div style="display: flex; gap: 6px;">
+                                    <input type="number" id="qrQty" placeholder="กรอกจำนวน..." min="1" oninput="updateQRLabelPreview()">
+                                    <input type="text" id="qrUnit" placeholder="Pack / Cartons" oninput="updateQRLabelPreview()">
+                                </div>
+                                <div class="unit-preset-row">
+                                    <button type="button" class="unit-preset-btn" data-qr-unit="Pack" onclick="setQRUnitPreset('Pack')">Pack</button>
+                                    <button type="button" class="unit-preset-btn" data-qr-unit="Cartons" onclick="setQRUnitPreset('Cartons')">Cartons</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="printable-label-card" id="printableLabelCard">
+                            <div class="printable-label-qr" id="qrCodeBox"></div>
+                            <div class="printable-label-info">
+                                <div class="label-logo-row">
+                                    <img src="/static/logo.png" alt="PERFECT EARTH Logo" class="label-logo-img" onerror="this.style.display='none';">
+                                </div>
+                                <div><b>Item Code:</b> <span id="lblCode">-</span></div>
+                                <div><b>Description:</b> <span id="lblDesc">-</span></div>
+                                <div><b>Lot Serial:</b> <span id="lblLot">-</span></div>
+                                <div><b>Pallet No.:</b> <span id="lblPallet">-</span></div>
+                                <div><b>Qty / Unit:</b> <span id="lblQtyUnit">-</span></div>
+                                <div><b>Reference:</b> <span id="lblRef">-</span></div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-print-label" onclick="printLabelWindow()">🖨️ สั่งปริ้นป้าย QR Code พร้อมข้อมูลติดสินค้า</button>
+                    </div>
+
+                    <div id="itemFieldsGroup">
+                        <div class="form-group">
+                            <label id="itemCodeLabel">รหัสสินค้า (Item Code):</label>
+
+                            <div id="outboundScannerInputGroup" style="display: none; margin-bottom: 8px;">
+                                <button type="button" class="btn-outbound-scan" id="btnScanOutbound" onclick="startOutboundScanner()">📷 สแกนบาร์โค้ด / QR สินค้าออก</button>
+                                <div id="outboundReader"></div>
+                            </div>
+
+                            <div style="display: flex; gap: 8px;" id="outboundSearchContainer">
+                                <input type="text" name="item_code" id="itemCodeInput" placeholder="สแกนหรือพิมพ์รหัสสินค้าเพื่อค้นหา..." style="flex: 1;">
+                                <button type="button" class="btn-search" id="btnSearchOutbound" onclick="searchOutboundLocation()">🔍 ค้นหา</button>
+                            </div>
+
+                            <div id="inboundScannerInputGroup" style="display: none; margin-top: 8px;">
+                                <button type="button" class="btn-scanner" id="btnScanItem" style="background-color: #1d4ed8; margin-bottom: 8px;" onclick="startItemScanner()">📷 สแกนครั้งที่ 2: สแกนบาร์โค้ดสินค้า</button>
+                                <div id="itemReader"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>ชื่อสินค้า (Product Name):</label>
+                            <input type="text" name="product_name" id="productNameInput" placeholder="ชื่อสินค้า...">
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label>ล็อตสินค้า (Lot Serial YYYYMMDD):</label>
+                                <input type="text" name="lot_serial" id="lotSerialInput" placeholder="เลขที่ล็อตสินค้า...">
+                            </div>
+
+                            <div class="form-group">
+                                <div class="qty-field-box" id="qtyFieldBox">
+                                    <div class="qty-label-row">
+                                        <label for="quantityInput">จำนวน (Quantity):</label>
+                                        <span class="qty-inline-alert" id="qtyInlineAlert">สินค้าไม่เพียงพอต่อการเบิก</span>
+                                    </div>
+                                    <input type="number" name="quantity" id="quantityInput" value="1" min="1" oninput="validateOutboundQty()" onchange="validateOutboundQty()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>หน่วย (Unit):</label>
+                            <input type="text" name="unit" id="unitInput" placeholder="หน่วยสินค้า (Pack / Cartons)..." oninput="syncUnitPresetButtons()">
+                            <div class="unit-preset-row">
+                                <button type="button" class="unit-preset-btn" data-unit="Pack" onclick="setUnitPreset('Pack')">Pack</button>
+                                <button type="button" class="unit-preset-btn" data-unit="Cartons" onclick="setUnitPreset('Cartons')">Cartons</button>
                             </div>
                         </div>
                     </div>
 
-                    <div class="form-group">
-                        <label>หน่วย (Unit):</label>
-                        <input type="text" name="unit" id="unitInput" placeholder="หน่วยสินค้า (Pack / Cartons)..." oninput="syncUnitPresetButtons()">
-                        <div class="unit-preset-row">
-                            <button type="button" class="unit-preset-btn" data-unit="Pack" onclick="setUnitPreset('Pack')">Pack</button>
-                            <button type="button" class="unit-preset-btn" data-unit="Cartons" onclick="setUnitPreset('Cartons')">Cartons</button>
-                        </div>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-submit" id="btnSubmitForm">💾 บันทึกข้อมูลเข้าสู่ระบบ Google Sheets</button>
-            </form>
+                    <button type="submit" class="btn-submit" id="btnSubmitForm">💾 บันทึกข้อมูลเข้าสู่ระบบ Google Sheets</button>
+                </form>
+            </div>
         </div>
     </div>
 
@@ -1152,11 +1259,13 @@
 
         function refreshAndSyncBalance() {
             const btn = document.getElementById("btnSyncBalance");
+            const quickBtn = document.getElementById("btnQuickSyncBalance");
             const msgBox = document.getElementById("syncStatusMsg");
             if (btn) {
                 btn.disabled = true;
-                btn.innerText = "⏳ กำลังอัปเดต Balance ใน Google Sheets...";
+                btn.innerText = "⏳ กำลังอัปเดต Balance...";
             }
+            if (quickBtn) quickBtn.disabled = true;
             if (msgBox) {
                 msgBox.className = "sync-status-msg";
                 msgBox.style.display = "none";
@@ -1169,7 +1278,7 @@
                     if (data && data.success) {
                         if (msgBox) {
                             msgBox.className = "sync-status-msg ok";
-                            msgBox.innerText = `✅ อัปเดต Balance และ Unit ใน Google Sheets เรียบร้อยแล้ว (${data.updated_rows || 0} แถว) กำลังรีเฟรชข้อมูล...`;
+                            msgBox.innerText = `✅ อัปเดต Balance และ Unit ใน Google Sheets เรียบร้อยแล้ว (${data.updated_rows || 0} แถว) กำลังรีเฟรช...`;
                             msgBox.style.display = "block";
                         }
                         setTimeout(() => {
@@ -1180,6 +1289,7 @@
                             btn.disabled = false;
                             btn.innerText = "🔄 รีเฟรชและอัปเดต Balance ใน Google Sheets";
                         }
+                        if (quickBtn) quickBtn.disabled = false;
                         if (msgBox) {
                             msgBox.className = "sync-status-msg err";
                             msgBox.innerText = "❌ อัปเดตไม่สำเร็จ: " + ((data && data.message) || "เกิดข้อผิดพลาด");
@@ -1193,6 +1303,7 @@
                         btn.disabled = false;
                         btn.innerText = "🔄 รีเฟรชและอัปเดต Balance ใน Google Sheets";
                     }
+                    if (quickBtn) quickBtn.disabled = false;
                     if (msgBox) {
                         msgBox.className = "sync-status-msg err";
                         msgBox.innerText = "❌ ไม่สามารถเชื่อมต่อเพื่ออัปเดต Balance ได้";
@@ -1287,7 +1398,7 @@
         }
 
         function syncModeTabs(activeMode) {
-            document.querySelectorAll(".mode-tab-btn").forEach(btn => {
+            document.querySelectorAll(".menu-tile-btn").forEach(btn => {
                 btn.classList.toggle("active", btn.getAttribute("data-mode") === activeMode);
             });
         }
@@ -1409,7 +1520,7 @@
             document.getElementById("lblRef").innerText = p.refText;
 
             const boxEl = document.getElementById("qrCodeBox");
-            renderQRCodeInto(boxEl, p.refText !== "-" ? p.refText : "CHACHA-WMS", 200);
+            renderQRCodeInto(boxEl, p.refText !== "-" ? p.refText : "CHACHA-WMS", 190);
         }
 
         function printLabelWindow() {
@@ -1767,6 +1878,7 @@
             const outboundAlertBox = document.getElementById("outboundAlertBox");
             const lockBox = document.getElementById("stockLockBox");
             const itemFieldsGroup = document.getElementById("itemFieldsGroup");
+            const mainFormPanel = document.getElementById("mainFormPanel");
             const btnSubmit = document.getElementById("btnSubmitForm");
 
             searchSection.style.display = "none";
@@ -1784,6 +1896,7 @@
             setInboundFormLocked(false);
 
             if (statusSelect === "Inbound") {
+                if (mainFormPanel) mainFormPanel.style.display = "block";
                 inboundContainer.style.display = "block";
                 inboundScannerGroup.style.display = "block";
                 outboundSearchContainer.style.display = "flex";
@@ -1794,6 +1907,7 @@
                 document.getElementById("formLocationInput").value = initialInboundLocation;
                 if (initialInboundLocation) checkLocationStock(initialInboundLocation);
             } else if (statusSelect === "Outbound") {
+                if (mainFormPanel) mainFormPanel.style.display = "block";
                 outboundScannerGroup.style.display = "block";
                 outboundSearchContainer.style.display = "flex";
                 document.getElementById("btnSearchOutbound").style.display = "inline-block";
@@ -1806,16 +1920,17 @@
                 setItemFieldsRequired(true);
                 if (btnSubmit) { btnSubmit.style.display = "block"; btnSubmit.disabled = false; }
             } else if (statusSelect === "Cycle Count") {
+                if (mainFormPanel) mainFormPanel.style.display = "none";
                 searchSection.style.display = "block";
                 itemFieldsGroup.style.display = "none";
                 setItemFieldsRequired(false);
-                if (btnSubmit) { btnSubmit.style.display = "block"; btnSubmit.disabled = false; }
             } else if (statusSelect === "Dashboard") {
+                if (mainFormPanel) mainFormPanel.style.display = "none";
                 if (dashboardSection) dashboardSection.style.display = "block";
                 itemFieldsGroup.style.display = "none";
                 setItemFieldsRequired(false);
-                if (btnSubmit) btnSubmit.style.display = "none";
             } else if (statusSelect === "Create QR Label") {
+                if (mainFormPanel) mainFormPanel.style.display = "block";
                 qrLabelSection.style.display = "block";
                 itemFieldsGroup.style.display = "none";
                 setItemFieldsRequired(false);
