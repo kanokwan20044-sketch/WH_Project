@@ -274,7 +274,6 @@
             width: 100%;
         }
 
-        /* การ์ดแสดงยอดคงเหลือของสินค้าที่เลือกอยู่ */
         .selected-item-balance-box {
             background: linear-gradient(135deg, #eff6ff 0%, #ecfdf5 100%);
             border: 2px solid var(--border-strong);
@@ -291,6 +290,18 @@
         .selected-item-meta {
             font-size: 18px;
             color: var(--text-body);
+            font-weight: 700;
+        }
+
+        .selected-lot-tag {
+            display: inline-block;
+            margin-top: 4px;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 17px;
             font-weight: 700;
         }
 
@@ -817,7 +828,7 @@
         </div>
 
         <div class="section-bar">
-            <span>ระบบสต็อกสินค้า — แสดงยอดคงเหลือของสินค้าที่เลือก</span>
+            <span>ระบบสต็อกสินค้า — แสดงยอดคงเหลือตามสินค้าและ Lot</span>
             <span>DATA_WH • Balance &amp; Unit</span>
         </div>
 
@@ -831,7 +842,7 @@
             </div>
 
             <div class="notice-banner" id="stockNoticeBanner">
-                <span>🔔 ยอดคงเหลือด้านล่างคิดตาม "สินค้ารหัสเดียวกัน + หน่วยเดียวกัน" หากกรอกเกินยอดคงเหลือจะขึ้นกรอบแดง</span>
+                <span>🔔 ยอดคงเหลือด้านล่างคิดตาม "สินค้ารหัสเดียวกัน + Lot เดียวกัน + หน่วยเดียวกัน" หากกรอกเกินยอดคงเหลือจะขึ้นกรอบแดง</span>
                 <button type="button" class="notice-link-btn" onclick="selectModeTab('Dashboard')">ดูตารางสต็อก</button>
             </div>
 
@@ -840,7 +851,6 @@
                 <button type="button" class="btn-white-outline" onclick="selectModeTab('Cycle Count')">🔍 ค้นหารายการย้อนหลัง</button>
             </div>
 
-            <!-- กล่องแสดงยอดคงเหลือเฉพาะสินค้าที่กำลังเลือก/ค้นหา -->
             <div class="selected-item-balance-box" id="selectedItemBalanceBox">
                 <div class="selected-item-meta" id="selectedItemMeta">
                     ยังไม่ได้เลือกรหัสสินค้า — กรอกรหัสสินค้าหรือสแกนเพื่อดูยอดคงเหลือของสินค้านั้น
@@ -867,13 +877,14 @@
                 </div>
 
                 <div class="dash-card">
-                    <div class="dash-card-title">📦 สรุปยอดคงเหลือแยกตามรหัสสินค้าและหน่วย</div>
+                    <div class="dash-card-title">📦 สรุปยอดคงเหลือแยกตามรหัสสินค้า Lot และหน่วย</div>
                     <div class="table-responsive">
                         <table class="cycle-table">
                             <thead>
                                 <tr>
                                     <th>รหัสสินค้า</th>
                                     <th>ชื่อสินค้า</th>
+                                    <th>Lot Serial</th>
                                     <th style="text-align: right;">รับเข้า</th>
                                     <th style="text-align: right;">เบิกออก</th>
                                     <th style="text-align: right;">คงเหลือ</th>
@@ -887,6 +898,7 @@
                                         <tr>
                                             <td><b>{{ d.item_code }}</b></td>
                                             <td>{{ d.product_name }}</td>
+                                            <td style="color: #b45309; font-weight: 700;">{{ d.lot_serial }}</td>
                                             <td style="text-align: right; color: #16a34a; font-weight: 700;">{{ d.inbound }}</td>
                                             <td style="text-align: right; color: #dc2626; font-weight: 700;">{{ d.outbound }}</td>
                                             <td style="text-align: right; color: #2563eb; font-weight: 800;">{{ d.balance }}</td>
@@ -895,7 +907,7 @@
                                         </tr>
                                     {% endfor %}
                                 {% else %}
-                                    <tr><td colspan="7" style="text-align: center; color: #64748b;">ยังไม่มีข้อมูลสินค้าในชีต DATA_WH</td></tr>
+                                    <tr><td colspan="8" style="text-align: center; color: #64748b;">ยังไม่มีข้อมูลสินค้าในชีต DATA_WH</td></tr>
                                 {% endif %}
                             </tbody>
                         </table>
@@ -1197,7 +1209,7 @@
                         <div class="form-grid-2">
                             <div class="form-group">
                                 <label>ล็อตสินค้า (Lot Serial YYYYMMDD):</label>
-                                <input type="text" name="lot_serial" id="lotSerialInput" placeholder="เลขที่ล็อตสินค้า...">
+                                <input type="text" name="lot_serial" id="lotSerialInput" placeholder="เลขที่ล็อตสินค้า..." oninput="updateSelectedItemBalanceCard()" onchange="updateSelectedItemBalanceCard()">
                             </div>
 
                             <div class="form-group">
@@ -1249,29 +1261,40 @@
             return s;
         }
 
-        function findItemStockInfo(code, unit) {
+        function findItemStockInfo(code, lot, unit) {
             const cLow = String(code || "").trim().toLowerCase();
             if (!cLow || !Array.isArray(dashboardItemsData)) return null;
 
+            const lLow = String(lot || "").trim().toLowerCase();
             const uNorm = normUnitJS(unit);
             const matches = dashboardItemsData.filter(d => String(d.item_code || "").trim().toLowerCase() === cLow);
             if (matches.length === 0) return null;
 
+            if (lLow && uNorm) {
+                const exactLotUnit = matches.find(d => String(d.lot_serial || "").trim().toLowerCase() === lLow && normUnitJS(d.unit) === uNorm);
+                if (exactLotUnit) return exactLotUnit;
+            }
+            if (lLow) {
+                const exactLot = matches.find(d => String(d.lot_serial || "").trim().toLowerCase() === lLow);
+                if (exactLot) return exactLot;
+            }
             if (uNorm) {
-                const exact = matches.find(d => normUnitJS(d.unit) === uNorm);
-                if (exact) return exact;
+                const exactUnit = matches.find(d => normUnitJS(d.unit) === uNorm);
+                if (exactUnit) return exactUnit;
             }
             return matches[0];
         }
 
         function updateSelectedItemBalanceCard() {
             const codeEl = document.getElementById("itemCodeInput");
+            const lotEl = document.getElementById("lotSerialInput");
             const unitEl = document.getElementById("unitInput");
             const metaEl = document.getElementById("selectedItemMeta");
             const numEl = document.getElementById("selectedItemBalNum");
             if (!codeEl || !metaEl || !numEl) return;
 
             const code = codeEl.value.trim();
+            const lot = lotEl ? lotEl.value.trim() : "";
             const unit = unitEl ? unitEl.value.trim() : "";
 
             if (!code) {
@@ -1280,13 +1303,15 @@
                 return;
             }
 
-            const found = findItemStockInfo(code, unit);
+            const found = findItemStockInfo(code, lot, unit);
+            const lotDisplay = lot || (found && found.lot_serial && found.lot_serial !== "-" ? found.lot_serial : "-");
+
             if (found) {
                 const balVal = Math.max(parseFloat(String(found.balance || "0").replace(/,/g, "")) || 0, 0);
-                metaEl.innerHTML = `สินค้า: <b>${found.item_code}</b> — ${found.product_name}`;
+                metaEl.innerHTML = `สินค้า: <b>${found.item_code}</b> — ${found.product_name}<br><span class="selected-lot-tag">Lot: ${lotDisplay}</span>`;
                 numEl.innerText = `${fmtNum(balVal)} ${found.unit || ""}`.trim();
             } else {
-                metaEl.innerHTML = `รหัสสินค้า: <b>${code}</b>`;
+                metaEl.innerHTML = `รหัสสินค้า: <b>${code}</b><br><span class="selected-lot-tag">Lot: ${lotDisplay}</span>`;
                 numEl.innerText = `0 ${unit}`.trim();
             }
         }
