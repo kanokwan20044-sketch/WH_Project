@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ระบบ WMS คลังสินค้า - บริษัท ชาช่าไทย จำกัด เชียงราย</title>
+    <!-- โหลด Google Fonts เสริมความคมชัดภาษาไทย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+    
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
@@ -13,22 +18,21 @@
         }
 
         :root {
-            --bg-page: #f0f4f8;
+            --bg-page: #f1f5f9;
             --bg-card: #ffffff;
             --bg-soft: #f8fafc;
-            --border-color: #e2e8f0;
-            --border-strong: #cbd5e1;
+            --border-color: #cbd5e1;
+            --border-subtle: #e2e8f0;
             --text-main: #0f172a;
             --text-body: #334155;
             --text-muted: #64748b;
             
-            /* Theme Colors (Navy & Forest Green) */
+            /* Navy & Emerald Palette (No Red Header) */
             --brand-primary: #1e3a8a;       /* น้ำเงินเข้ม */
             --brand-dark: #0f172a;          /* สีกรมท่าเกือบดำ */
-            --brand-accent: #059669;        /* เขียวสด */
-            --brand-accent-dark: #047857;   /* เขียวเข้ม */
-            --brand-soft: #eff6ff;          /* ฟ้าอ่อน */
-            --brand-border: #bfdbfe;
+            --brand-accent: #059669;        /* เขียวมรกต */
+            --brand-accent-dark: #047857;
+            --brand-soft: #eff6ff;
             
             --blue: #2563eb;
             --green: #15803d;
@@ -42,7 +46,8 @@
         }
 
         body {
-            font-family: 'TH Baijam', 'Sarabun', 'Segoe UI', Tahoma, sans-serif;
+            /* ลำดับการเรียกฟอนต์: TH Baijam -> Bai Jamjuree -> Sarabun */
+            font-family: 'TH Baijam', 'Bai Jamjuree', 'Sarabun', Tahoma, sans-serif !important;
             font-size: 16px;
             background-color: var(--bg-page);
             margin: 0;
@@ -53,20 +58,20 @@
         }
 
         .container {
-            max-width: 820px;
+            max-width: 840px;
             margin: 0 auto;
             background: var(--bg-card);
             border-radius: 18px;
             overflow: hidden;
             box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-subtle);
         }
 
-        /* Top Brand Banner */
+        /* Top Brand Banner - โทนน้ำเงินเข้ม */
         .top-banner {
-            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-dark) 100%);
+            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-dark) 100%) !important;
             color: #ffffff;
-            padding: 18px 20px;
+            padding: 20px;
         }
 
         .top-brand-row {
@@ -80,12 +85,12 @@
         .top-brand-left {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 14px;
         }
 
         .logo-chip {
-            width: 50px;
-            height: 50px;
+            width: 52px;
+            height: 52px;
             border-radius: 12px;
             background: #ffffff;
             display: flex;
@@ -93,26 +98,26 @@
             justify-content: center;
             padding: 4px;
             flex-shrink: 0;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
         }
 
         .logo-chip img {
-            max-width: 42px;
-            max-height: 42px;
+            max-width: 44px;
+            max-height: 44px;
             width: auto;
             height: auto;
             object-fit: contain;
         }
 
         .top-title {
-            font-size: 20px;
+            font-size: 22px;
             font-weight: 800;
             margin: 0;
             letter-spacing: -0.2px;
         }
 
         .top-sub {
-            font-size: 13px;
+            font-size: 14px;
             opacity: 0.9;
             margin-top: 2px;
         }
@@ -121,7 +126,7 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            margin-top: 12px;
+            margin-top: 14px;
             flex-wrap: wrap;
         }
 
@@ -153,7 +158,7 @@
             padding: 18px 20px;
         }
 
-        /* 2-Column Tile Menu */
+        /* Tile Menu */
         .tile-menu-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -168,7 +173,7 @@
             width: 100%;
             text-align: left;
             background: var(--bg-soft);
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-subtle);
             border-radius: 12px;
             padding: 13px 15px;
             font-family: inherit;
@@ -185,9 +190,9 @@
         }
 
         .menu-tile-btn.active {
-            background: linear-gradient(135deg, var(--brand-primary) 0%, #2563eb 100%);
+            background: linear-gradient(135deg, var(--brand-primary) 0%, #2563eb 100%) !important;
             border-color: var(--brand-primary);
-            color: #ffffff;
+            color: #ffffff !important;
             box-shadow: 0 6px 14px rgba(30, 58, 138, 0.25);
         }
 
@@ -200,15 +205,15 @@
         }
 
         .menu-tile-btn.wide-tile.active {
-            background: linear-gradient(135deg, var(--brand-accent) 0%, var(--brand-accent-dark) 100%);
+            background: linear-gradient(135deg, var(--brand-accent) 0%, var(--brand-accent-dark) 100%) !important;
             border-color: var(--brand-accent-dark);
-            color: #ffffff;
+            color: #ffffff !important;
         }
 
         /* Notice Banner */
         .notice-banner {
             background: #f8fafc;
-            border: 1px solid var(--border-strong);
+            border: 1px solid var(--border-color);
             color: var(--text-body);
             border-radius: 12px;
             padding: 11px 15px;
@@ -224,7 +229,7 @@
 
         .notice-link-btn {
             background: #ffffff;
-            border: 1px solid var(--border-strong);
+            border: 1px solid var(--border-color);
             color: var(--brand-primary);
             border-radius: 8px;
             padding: 5px 12px;
@@ -268,7 +273,7 @@
         .btn-white-outline {
             background: #ffffff;
             color: var(--text-main);
-            border: 1px solid var(--border-strong);
+            border: 1px solid var(--border-color);
             border-radius: 11px;
             padding: 11px 14px;
             font-family: inherit;
@@ -293,7 +298,7 @@
 
         .stat-box-card {
             background: var(--bg-soft);
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-subtle);
             border-radius: 12px;
             padding: 14px;
             text-align: center;
@@ -312,10 +317,10 @@
             color: var(--brand-primary);
         }
 
-        /* Forms */
+        /* Form */
         .form-card {
             background: var(--bg-soft);
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-subtle);
             border-radius: 14px;
             padding: 18px;
         }
@@ -341,7 +346,7 @@
         input, select {
             width: 100%;
             padding: 10px 14px;
-            border: 1px solid var(--border-strong);
+            border: 1px solid var(--border-color);
             border-radius: 10px;
             font-family: inherit;
             font-size: 15px;
@@ -369,8 +374,8 @@
         }
 
         .qty-field-box.qty-error-box {
-            border: 3px solid var(--danger);
-            background: #fef2f2;
+            border: 3px solid var(--danger) !important;
+            background: #fef2f2 !important;
         }
 
         .qty-label-row {
@@ -398,7 +403,7 @@
         }
 
         input.qty-error, input.qty-error:focus {
-            border: 2px solid var(--danger);
+            border: 2px solid var(--danger) !important;
             background: #ffffff;
             color: #991b1b;
         }
@@ -411,7 +416,7 @@
         }
 
         .unit-preset-btn {
-            border: 1px solid var(--border-strong);
+            border: 1px solid var(--border-color);
             background: #ffffff;
             color: var(--text-body);
             padding: 6px 15px;
@@ -494,7 +499,7 @@
             margin-top: 8px;
         }
 
-        /* Locations & Lot Alerts */
+        /* Locations & Alerts */
         .location-box {
             padding: 12px 14px;
             border-radius: 12px;
@@ -561,7 +566,7 @@
             width: 100%;
             text-align: left;
             background: #ffffff;
-            border: 1px solid var(--border-strong);
+            border: 1px solid var(--border-color);
             border-radius: 10px;
             padding: 10px 14px;
             margin-bottom: 7px;
@@ -621,7 +626,7 @@
         /* Sub Sections */
         .dashboard-section, .search-section, .qr-label-section {
             background: var(--bg-soft);
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-subtle);
             border-radius: 14px;
             padding: 16px;
             display: none;
@@ -681,7 +686,7 @@
 
         .kpi-card {
             background: #ffffff;
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-subtle);
             border-radius: 12px;
             padding: 12px;
         }
@@ -711,7 +716,7 @@
 
         .dash-card {
             background: #ffffff;
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-subtle);
             border-radius: 12px;
             padding: 14px;
             margin-bottom: 12px;
@@ -746,7 +751,7 @@
             overflow-x: auto;
             margin-top: 8px;
             border-radius: 10px;
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-subtle);
         }
 
         .cycle-table {
@@ -767,7 +772,7 @@
 
         .cycle-table td {
             padding: 8px 12px;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .cycle-table tr:nth-child(even) {
@@ -780,14 +785,14 @@
         .tag-location { background: #ffedd5; color: #7c2d12; padding: 2px 8px; border-radius: 999px; font-weight: 700; display: inline-block; }
 
         .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
-        .summary-card { padding: 11px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg-soft); }
+        .summary-card { padding: 11px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-soft); }
         .summary-label { font-size: 13px; color: #475569; margin-bottom: 3px; }
         .summary-value { font-size: 18px; font-weight: 800; }
         .summary-in { background: #f0fdf4; border-color: #86efac; color: #14532d; }
         .summary-out { background: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
         .summary-net { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
 
-        .item-breakdown-box { margin-top: 10px; padding: 11px; background: var(--bg-soft); border: 1px solid var(--border-color); border-radius: 10px; font-size: 13px; }
+        .item-breakdown-box { margin-top: 10px; padding: 11px; background: var(--bg-soft); border: 1px solid var(--border-subtle); border-radius: 10px; font-size: 13px; }
         .item-breakdown-box ul { margin: 6px 0 0 0; padding-left: 18px; }
         .item-breakdown-box li { margin-bottom: 4px; }
 
@@ -836,6 +841,7 @@
 </head>
 <body>
     <div class="container">
+        <!-- แถบด้านบน: สีกรมท่า-น้ำเงินเข้ม สบายตา -->
         <div class="top-banner">
             <div class="top-brand-row">
                 <div class="top-brand-left">
@@ -847,7 +853,7 @@
                         <div class="top-sub">บริษัท ชาช่าไทย จำกัด เชียงราย • Google Sheets Sync</div>
                     </div>
                 </div>
-                <span class="status-pill">● พร้อมใช้งาน</span>
+                <span class="status-pill">● เชื่อมต่อสำเร็จ</span>
             </div>
 
             <div class="status-strip">
@@ -858,7 +864,7 @@
         </div>
 
         <div class="section-bar">
-            <span>ระบบสต็อก / สต็อกสินค้า — ตรวจเช็กยอดคงเหลือ &amp; ควบคุมการเบิกจ่าย</span>
+            <span>ระบบสต็อกสินค้า — ตรวจเช็กยอดคงเหลือ &amp; ควบคุมการเบิกจ่าย</span>
             <span>DATA_WH • Balance &amp; Unit</span>
         </div>
 
@@ -872,7 +878,7 @@
             </div>
 
             <div class="notice-banner" id="stockNoticeBanner">
-                <span>🔔 ตรวจเช็กสต็อกอัตโนมัติ: สินค้าที่เบิกหมดแล้วจะไม่ขึ้นให้เบิก และหากกรอกเกินยอดคงเหลือจะขึ้นกรอบแดงทันที</span>
+                <span>🔔 ตรวจสอบสต็อกอัตโนมัติ: รายการที่เบิกหมดแล้วจะไม่แสดง และหากกรอกจำนวนเกินยอดคงเหลือจะบล็อกทันที</span>
                 <button type="button" class="notice-link-btn" onclick="selectModeTab('Dashboard')">ดูสรุปคงเหลือ</button>
             </div>
 
@@ -1070,7 +1076,7 @@
                 </form>
 
                 {% if search_query or start_date or end_date %}
-                    <div style="margin-top: 14px; background: #ffffff; padding: 14px; border-radius: 12px; border: 1px solid var(--border-strong);">
+                    <div style="margin-top: 14px; background: #ffffff; padding: 14px; border-radius: 12px; border: 1px solid var(--border-color);">
                         <strong style="font-size: 14px;">ผลการค้นหา (พบ {{ search_results|length }} รายการ):</strong>
                         {% if search_results %}
                             <div class="table-responsive">
@@ -1585,7 +1591,7 @@
                     <title>พิมพ์ป้าย QR Code พาเลทสินค้า</title>
                     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
                     <style>
-                        body { font-family: 'TH Baijam', 'Sarabun', sans-serif; margin: 16px; color: #000; background: #fff; }
+                        body { font-family: 'TH Baijam', 'Bai Jamjuree', 'Sarabun', sans-serif; margin: 16px; color: #000; background: #fff; }
                         .label-sheet { border: 3px solid #000; border-radius: 8px; padding: 20px; display: flex; gap: 24px; align-items: center; max-width: 760px; }
                         #printQrBox { width: 220px; height: 220px; flex-shrink: 0; }
                         #printQrBox img, #printQrBox canvas { width: 220px !important; height: 220px !important; display: block; }
