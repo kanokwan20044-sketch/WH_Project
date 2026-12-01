@@ -63,15 +63,16 @@ def display_unit(val, fallback='Pack'):
     return raw
 
 
-def name_lot_key(product_name, lot_serial):
-    """คีย์คำนวณยอดคงเหลือ: ชื่อสินค้าเดียวกัน + Lot Serial เดียวกัน"""
+def name_lot_unit_key(product_name, lot_serial, unit):
+    """คีย์คำนวณยอดคงเหลือ: ชื่อสินค้าเดียวกัน + Lot Serial เดียวกัน + หน่วยเดียวกัน"""
     name_low = clean_txt(product_name).lower()
     lot_low = (clean_txt(lot_serial) or '-').lower()
-    return (name_low, lot_low)
+    u_norm = norm_unit(unit)
+    return (name_low, lot_low, u_norm)
 
 
 def sync_all_balances_in_sheet(sheet, all_rows=None, normalize_existing_units=False):
-    """คำนวณยอดคงเหลือสะสมรายบรรทัดตาม ชื่อสินค้า + Lot Serial และเขียนลงคอลัมน์ I (Balance) และ J (Unit)"""
+    """คำนวณยอดคงเหลือสะสมรายบรรทัดตาม ชื่อสินค้า + Lot Serial + หน่วย และเขียนลงคอลัมน์ I (Balance) และ J (Unit)"""
     if all_rows is None:
         all_rows = sheet.get_all_values()
 
@@ -97,7 +98,7 @@ def sync_all_balances_in_sheet(sheet, all_rows=None, normalize_existing_units=Fa
             st_low = status.lower()
             u_disp = display_unit(raw_unit, 'Pack')
             qty_num = parse_qty(qty)
-            key = name_lot_key(product_name, lot_serial)
+            key = name_lot_unit_key(product_name, lot_serial, raw_unit)
 
             if normalize_existing_units and raw_unit and raw_unit != u_disp:
                 unit_col_updates.append({
@@ -192,7 +193,7 @@ def index():
 
                 st_low = status.lower()
                 qty_num = parse_qty(qty)
-                key = name_lot_key(product_name, lot_serial)
+                key = name_lot_unit_key(product_name, lot_serial, unit)
 
                 if st_low == 'inbound':
                     running_balance[key] = running_balance.get(key, 0.0) + qty_num
@@ -240,7 +241,7 @@ def index():
                         lot_map[key]['balance'] -= qty_num
 
                 if row_location and row_location not in ('-', 'ไม่ได้ระบุพิกัด'):
-                    l_key = (row_location.lower(), product_name.lower(), (lot_serial or '-').lower())
+                    l_key = (row_location.lower(), product_name.lower(), (lot_serial or '-').lower(), norm_unit(unit))
                     if l_key not in loc_stock_map:
                         loc_stock_map[l_key] = {
                             'location': row_location,
@@ -625,13 +626,13 @@ def submit():
             if avail_qty <= 0 or req_qty > avail_qty:
                 return f"สินค้าไม่เพียงพอต่อการเบิก (คงเหลือ {format_qty(max(avail_qty, 0.0))} {unit})", 400
 
-        # คำนวณยอดคงเหลือสะสมตาม ชื่อสินค้าเดียวกัน + Lot Serial เดียวกัน
+        # คำนวณยอดคงเหลือสะสมตาม ชื่อสินค้าเดียวกัน + Lot Serial เดียวกัน + หน่วยเดียวกัน
         lot_bal = 0.0
-        target_key = name_lot_key(product_name, lot_serial)
+        target_key = name_lot_unit_key(product_name, lot_serial, unit)
         for row in all_rows[1:]:
             if len(row) >= 8:
                 r_st = clean_txt(row[2]).lower()
-                r_key = name_lot_key(row[4], row[5])
+                r_key = name_lot_unit_key(row[4], row[5], row[7])
                 r_qty = parse_qty(row[6])
 
                 if r_key == target_key:
