@@ -70,7 +70,7 @@ def item_lot_unit_key(item_code, lot_serial, unit):
     return (code_low, lot_low, u_norm)
 
 
-def sync_all_balances_in_sheet(sheet, all_rows=None):
+def sync_all_balances_in_sheet(sheet, all_rows=None, normalize_existing_units=False):
     """คำนวณยอดคงเหลือสะสมรายบรรทัดแยกตาม สินค้า + ล็อต + หน่วย และเขียนลงคอลัมน์ I (Balance) และ J (Unit)"""
     if all_rows is None:
         all_rows = sheet.get_all_values()
@@ -81,22 +81,32 @@ def sync_all_balances_in_sheet(sheet, all_rows=None):
     running_balance = {}
     enriched_rows = []
     ij_updates = []
+    unit_col_updates = []
 
     for idx, row in enumerate(all_rows[1:], start=2):
         if len(row) >= 8:
-            row_time = row[0]
-            row_location = row[1]
-            status = row[2]
-            item_code = row[3]
-            product_name = row[4]
-            lot_serial = row[5]
-            qty = row[6]
-            unit = row[7]
+            row_time = clean_txt(row[0])
+            row_location = clean_txt(row[1]) or '-'
+            status = clean_txt(row[2])
+            item_code = clean_txt(row[3])
+            product_name = clean_txt(row[4])
+            lot_serial = clean_txt(row[5])
+            qty = clean_txt(row[6])
+            raw_unit = clean_txt(row[7])
 
-            st_low = clean_txt(status).lower()
-            u_disp = display_unit(unit, 'Pack')
+            st_low = status.lower()
+            u_disp = display_unit(raw_unit, 'Pack')
             qty_num = parse_qty(qty)
-            key = item_lot_unit_key(item_code, lot_serial, unit)
+            key = item_lot_unit_key(item_code, lot_serial, raw_unit)
+
+            if normalize_existing_units and raw_unit and raw_unit != u_disp:
+                unit_col_updates.append({
+                    'range': f'H{idx}',
+                    'values': [[u_disp]]
+                })
+                row_unit_out = u_disp
+            else:
+                row_unit_out = raw_unit
 
             if st_low == 'inbound':
                 running_balance[key] = running_balance.get(key, 0.0) + qty_num
@@ -122,11 +132,13 @@ def sync_all_balances_in_sheet(sheet, all_rows=None):
                 'product_name': product_name,
                 'lot_serial': lot_serial,
                 'quantity': qty,
-                'unit': unit,
+                'unit': row_unit_out,
                 'balance': bal_str,
                 'balance_unit': u_disp
             })
 
+    if unit_col_updates:
+        sheet.batch_update(unit_col_updates, value_input_option='USER_ENTERED')
     if ij_updates:
         sheet.batch_update(ij_updates, value_input_option='USER_ENTERED')
 
@@ -205,7 +217,6 @@ def index():
                 }
                 enriched_rows.append(row_obj)
 
-                # สรุปยอดคงเหลือแยกตาม สินค้า + ล็อต + หน่วย
                 if item_code:
                     lot_label = lot_serial or '-'
                     if key not in lot_map:
@@ -228,7 +239,6 @@ def index():
                         lot_map[key]['outbound'] += qty_num
                         lot_map[key]['balance'] -= qty_num
 
-                # สรุปยอดคงเหลือแยกตามพิกัด / ล็อก
                 if row_location and row_location not in ('-', 'ไม่ได้ระบุพิกัด'):
                     l_key = (row_location.lower(), item_code.lower(), (lot_serial or '-').lower(), norm_unit(unit))
                     if l_key not in loc_stock_map:
@@ -344,8 +354,25 @@ def index():
 def recalc_balance():
     try:
         sheet = get_google_sheet('DATA_WH')
-        rows = sync_all_balances_in_sheet(sheet)
+        rows = sync_all_balances_in_sheet(sheet, normalize_existing_units=False)
         return jsonify({'success': True, 'updated_rows': len(rows)})
+    except Exception as e:
+        return jsonify({'success': False, 'message': str(e)}), 500
+
+
+@app.route('/fix_sheet_history')
+def fix_sheet_history():
+    try:
+        sheet = get_google_sheet('DATA_WH')
+        all_rows = sheet.get_all_values()
+        if len(all_rows) > 1:
+            sheet.update('I1:J1', [['Balance', 'Unit']], value_input_option='USER_ENTERED')
+        rows = sync_all_balances_in_sheet(sheet, all_rows=all_rows, normalize_existing_units=True)
+        return jsonify({
+            'success': True,
+            'fixed_rows': len(rows),
+            'message': f'แก้ไขข้อมูลย้อนหลังในชีต DATA_WH เรียบร้อยแล้ว ({len(rows)} แถว)'
+        })
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)}), 500
 
@@ -598,7 +625,6 @@ def submit():
             if avail_qty <= 0 or req_qty > avail_qty:
                 return f"สินค้าไม่เพียงพอต่อการเบิก (คงเหลือ {format_qty(max(avail_qty, 0.0))} {unit})", 400
 
-        # คำนวณยอดคงเหลือสะสมแยกตาม สินค้านี้ + ล็อตนี้ + หน่วยนี้
         lot_bal = 0.0
         for row in all_rows[1:]:
             if len(row) >= 8:
@@ -628,9 +654,8 @@ def submit():
 
         sheet.append_row([now, location, status, item_code, product_name, lot_serial, quantity, unit, new_balance_val, unit])
 
-        # อัปเดตคอลัมน์ I และ J ให้ครบทุกแถวในชีต
         updated_all = sheet.get_all_values()
-        sync_all_balances_in_sheet(sheet, updated_all)
+        sync_all_balances_in_sheet(sheet, updated_all, normalize_existing_units=False)
 
         return redirect(url_for('index', success='1'))
     except Exception as e:
