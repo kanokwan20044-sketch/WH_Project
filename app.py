@@ -71,8 +71,8 @@ def name_lot_unit_key(product_name, lot_serial, unit):
     return (name_low, lot_low, u_norm)
 
 
-def sync_all_balances_in_sheet(sheet, all_rows=None, normalize_existing_units=False):
-    """คำนวณยอดคงเหลือสะสมรายบรรทัดตาม ชื่อสินค้า + Lot Serial + หน่วย และเขียนลงคอลัมน์ I (Balance) และ J (Unit)"""
+def sync_all_balances_in_sheet(sheet, all_rows=None, normalize_existing_units=True):
+    """คำนวณยอดคงเหลือสะสมรายบรรทัดตาม ชื่อสินค้า + Lot Serial + หน่วย และเขียนทับลงคอลัมน์ I (Balance) และ J (Unit)"""
     if all_rows is None:
         all_rows = sheet.get_all_values()
 
@@ -170,91 +170,70 @@ def index():
         sheet = get_google_sheet('DATA_WH')
         all_rows = sheet.get_all_values()
 
-        running_balance = {}
-        enriched_rows = []
+        # คำนวณและอัปเดต Balance / Unit ใน Google Sheet จากข้อมูลที่มีอยู่ทันที
+        enriched_rows = sync_all_balances_in_sheet(sheet, all_rows=all_rows, normalize_existing_units=True)
+
         lot_map = {}
         loc_stock_map = {}
         sum_in = 0.0
         sum_out = 0.0
 
-        for row in all_rows[1:]:
-            if len(row) >= 8:
-                row_time = clean_txt(row[0])
-                row_location = clean_txt(row[1]) or '-'
-                status = clean_txt(row[2])
-                item_code = clean_txt(row[3])
-                product_name = clean_txt(row[4])
-                lot_serial = clean_txt(row[5])
-                qty = clean_txt(row[6])
-                unit = clean_txt(row[7])
-                sheet_balance = row[8] if len(row) >= 9 else ''
-                u_disp = display_unit(unit, 'Pack')
-                sheet_bal_unit = clean_txt(row[9]) if len(row) >= 10 and clean_txt(row[9]) else u_disp
+        for item in enriched_rows:
+            row_location = item['location']
+            status = item['status']
+            item_code = item['item_code']
+            product_name = item['product_name']
+            lot_serial = item['lot_serial']
+            qty = item['quantity']
+            unit = item['unit']
+            u_disp = display_unit(unit, 'Pack')
 
-                st_low = status.lower()
-                qty_num = parse_qty(qty)
-                key = name_lot_unit_key(product_name, lot_serial, unit)
+            st_low = status.lower()
+            qty_num = parse_qty(qty)
+            key = name_lot_unit_key(product_name, lot_serial, unit)
 
+            if st_low == 'inbound':
+                sum_in += qty_num
+            elif st_low == 'outbound':
+                sum_out += qty_num
+
+            if product_name or item_code:
+                lot_label = lot_serial or '-'
+                if key not in lot_map:
+                    lot_map[key] = {
+                        'item_code': item_code or '-',
+                        'product_name': product_name or '-',
+                        'lot_serial': lot_label,
+                        'unit': u_disp,
+                        'inbound': 0.0,
+                        'outbound': 0.0,
+                        'balance': 0.0,
+                        'locations': set()
+                    }
                 if st_low == 'inbound':
-                    running_balance[key] = running_balance.get(key, 0.0) + qty_num
-                    sum_in += qty_num
+                    lot_map[key]['inbound'] += qty_num
+                    lot_map[key]['balance'] += qty_num
+                    if row_location and row_location != '-':
+                        lot_map[key]['locations'].add(row_location)
                 elif st_low == 'outbound':
-                    running_balance[key] = running_balance.get(key, 0.0) - qty_num
-                    sum_out += qty_num
+                    lot_map[key]['outbound'] += qty_num
+                    lot_map[key]['balance'] -= qty_num
 
-                bal_display = clean_txt(sheet_balance) if clean_txt(sheet_balance) != '' else str(format_qty(running_balance.get(key, 0.0)))
-
-                row_obj = {
-                    'timestamp': row_time,
-                    'location': row_location,
-                    'status': status,
-                    'item_code': item_code,
-                    'product_name': product_name,
-                    'lot_serial': lot_serial,
-                    'quantity': qty,
-                    'unit': unit,
-                    'balance': bal_display,
-                    'balance_unit': sheet_bal_unit
-                }
-                enriched_rows.append(row_obj)
-
-                if product_name or item_code:
-                    lot_label = lot_serial or '-'
-                    if key not in lot_map:
-                        lot_map[key] = {
-                            'item_code': item_code or '-',
-                            'product_name': product_name or '-',
-                            'lot_serial': lot_label,
-                            'unit': u_disp,
-                            'inbound': 0.0,
-                            'outbound': 0.0,
-                            'balance': 0.0,
-                            'locations': set()
-                        }
-                    if st_low == 'inbound':
-                        lot_map[key]['inbound'] += qty_num
-                        lot_map[key]['balance'] += qty_num
-                        if row_location and row_location != '-':
-                            lot_map[key]['locations'].add(row_location)
-                    elif st_low == 'outbound':
-                        lot_map[key]['outbound'] += qty_num
-                        lot_map[key]['balance'] -= qty_num
-
-                if row_location and row_location not in ('-', 'ไม่ได้ระบุพิกัด'):
-                    l_key = (row_location.lower(), product_name.lower(), (lot_serial or '-').lower(), norm_unit(unit))
-                    if l_key not in loc_stock_map:
-                        loc_stock_map[l_key] = {
-                            'location': row_location,
-                            'item_code': item_code or '-',
-                            'product_name': product_name or '-',
-                            'lot_serial': lot_serial or '-',
-                            'unit': u_disp,
-                            'balance': 0.0
-                        }
-                    if st_low == 'inbound':
-                        loc_stock_map[l_key]['balance'] += qty_num
-                    elif st_low == 'outbound':
-                        loc_stock_map[l_key]['balance'] -= qty_num
+            if row_location and row_location not in ('-', 'ไม่ได้ระบุพิกัด'):
+                l_key = (row_location.lower(), product_name.lower(), (lot_serial or '-').lower(), norm_unit(unit))
+                if l_key not in loc_stock_map:
+                    loc_stock_map[l_key] = {
+                        'location': row_location,
+                        'item_code': item_code or '-',
+                        'product_name': product_name or '-',
+                        'lot_serial': lot_serial or '-',
+                        'unit': u_disp,
+                        'balance': 0.0
+                    }
+                if st_low == 'inbound':
+                    loc_stock_map[l_key]['balance'] += qty_num
+                elif st_low == 'outbound':
+                    loc_stock_map[l_key]['balance'] -= qty_num
 
         total_bal_sum = 0.0
         active_sku_count = 0
@@ -355,7 +334,7 @@ def index():
 def recalc_balance():
     try:
         sheet = get_google_sheet('DATA_WH')
-        rows = sync_all_balances_in_sheet(sheet, normalize_existing_units=False)
+        rows = sync_all_balances_in_sheet(sheet, normalize_existing_units=True)
         return jsonify({'success': True, 'updated_rows': len(rows)})
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)}), 500
@@ -626,7 +605,6 @@ def submit():
             if avail_qty <= 0 or req_qty > avail_qty:
                 return f"สินค้าไม่เพียงพอต่อการเบิก (คงเหลือ {format_qty(max(avail_qty, 0.0))} {unit})", 400
 
-        # คำนวณยอดคงเหลือสะสมตาม ชื่อสินค้าเดียวกัน + Lot Serial เดียวกัน + หน่วยเดียวกัน
         lot_bal = 0.0
         target_key = name_lot_unit_key(product_name, lot_serial, unit)
         for row in all_rows[1:]:
@@ -655,7 +633,7 @@ def submit():
         sheet.append_row([now, location, status, item_code, product_name, lot_serial, quantity, unit, new_balance_val, unit])
 
         updated_all = sheet.get_all_values()
-        sync_all_balances_in_sheet(sheet, updated_all, normalize_existing_units=False)
+        sync_all_balances_in_sheet(sheet, updated_all, normalize_existing_units=True)
 
         return redirect(url_for('index', success='1'))
     except Exception as e:
