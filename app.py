@@ -70,20 +70,15 @@ def product_lot_key(product_name, lot_serial):
     return (name_low, lot_low)
 
 
-def sync_all_balances_in_sheet(sheet, all_rows=None, normalize_existing_units=True):
-    """คำนวณยอดคงเหลือสะสมรายบรรทัดจาก สินค้าเดียวกัน + Lot Serial ตรงกัน และเขียนลงคอลัมน์ I (Balance) และ J (Unit)"""
-    if all_rows is None:
-        all_rows = sheet.get_all_values()
-
+def compute_enriched_rows(all_rows):
+    """คำนวณยอดคงเหลือสะสมรายบรรทัดจาก สินค้าเดียวกัน + Lot Serial ตรงกัน"""
     if len(all_rows) <= 1:
         return []
 
     running_balance = {}
     enriched_rows = []
-    ij_updates = []
-    unit_col_updates = []
 
-    for idx, row in enumerate(all_rows[1:], start=2):
+    for row in all_rows[1:]:
         if len(row) >= 8:
             row_time = clean_txt(row[0])
             row_location = clean_txt(row[1]) or '-'
@@ -99,15 +94,6 @@ def sync_all_balances_in_sheet(sheet, all_rows=None, normalize_existing_units=Tr
             qty_num = parse_qty(qty)
             key = product_lot_key(product_name, lot_serial)
 
-            if normalize_existing_units and raw_unit and raw_unit != u_disp:
-                unit_col_updates.append({
-                    'range': f'H{idx}',
-                    'values': [[u_disp]]
-                })
-                row_unit_out = u_disp
-            else:
-                row_unit_out = raw_unit
-
             if st_low == 'inbound':
                 running_balance[key] = running_balance.get(key, 0.0) + qty_num
             elif st_low == 'outbound':
@@ -115,14 +101,6 @@ def sync_all_balances_in_sheet(sheet, all_rows=None, normalize_existing_units=Tr
 
             bal_val = format_qty(running_balance.get(key, 0.0))
             bal_str = str(bal_val)
-
-            current_i = clean_txt(row[8]) if len(row) >= 9 else ''
-            current_j = clean_txt(row[9]) if len(row) >= 10 else ''
-            if current_i != bal_str or current_j != u_disp:
-                ij_updates.append({
-                    'range': f'I{idx}:J{idx}',
-                    'values': [[bal_val, u_disp]]
-                })
 
             enriched_rows.append({
                 'timestamp': row_time,
@@ -132,9 +110,46 @@ def sync_all_balances_in_sheet(sheet, all_rows=None, normalize_existing_units=Tr
                 'product_name': product_name,
                 'lot_serial': lot_serial,
                 'quantity': qty,
-                'unit': row_unit_out,
+                'unit': u_disp,
                 'balance': bal_str,
+                'balance_val': bal_val,
                 'balance_unit': u_disp
+            })
+
+    return enriched_rows
+
+
+def sync_all_balances_in_sheet(sheet, all_rows=None, normalize_existing_units=True):
+    """เขียนยอดคงเหลือสะสมรายบรรทัดลงคอลัมน์ I (Balance) และ J (Unit) บน Google Sheets"""
+    if all_rows is None:
+        all_rows = sheet.get_all_values()
+
+    if len(all_rows) <= 1:
+        return []
+
+    enriched_rows = compute_enriched_rows(all_rows)
+    ij_updates = []
+    unit_col_updates = []
+
+    for idx, item in enumerate(enriched_rows, start=2):
+        row = all_rows[idx - 1]
+        raw_unit = clean_txt(row[7]) if len(row) >= 8 else ''
+        u_disp = item['balance_unit']
+        bal_val = item['balance_val']
+        bal_str = item['balance']
+
+        if normalize_existing_units and raw_unit and raw_unit != u_disp:
+            unit_col_updates.append({
+                'range': f'H{idx}',
+                'values': [[u_disp]]
+            })
+
+        current_i = clean_txt(row[8]) if len(row) >= 9 else ''
+        current_j = clean_txt(row[9]) if len(row) >= 10 else ''
+        if current_i != bal_str or current_j != u_disp:
+            ij_updates.append({
+                'range': f'I{idx}:J{idx}',
+                'values': [[bal_val, u_disp]]
             })
 
     if unit_col_updates:
@@ -169,7 +184,7 @@ def index():
         sheet = get_google_sheet('DATA_WH')
         all_rows = sheet.get_all_values()
 
-        enriched_rows = sync_all_balances_in_sheet(sheet, all_rows=all_rows, normalize_existing_units=True)
+        enriched_rows = compute_enriched_rows(all_rows)
 
         lot_map = {}
         loc_stock_map = {}
@@ -582,6 +597,9 @@ def submit():
         target_loc = clean_txt(location).lower()
         req_qty = parse_qty(quantity)
 
+        if req_qty <= 0:
+            return "จำนวนสินค้าต้องมากกว่า 0", 400
+
         if status.lower() == 'outbound':
             avail_qty = 0.0
             for row in all_rows[1:]:
@@ -603,7 +621,6 @@ def submit():
             if avail_qty <= 0 or req_qty > avail_qty:
                 return f"สินค้าไม่เพียงพอต่อการเบิก (คงเหลือ {format_qty(max(avail_qty, 0.0))} {unit})", 400
 
-        # คำนวณยอดคงเหลือสะสมจาก สินค้าเดียวกัน + Lot Serial ตรงกัน
         lot_bal = 0.0
         target_key = product_lot_key(product_name, lot_serial)
         for row in all_rows[1:]:

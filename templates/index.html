@@ -284,6 +284,41 @@
             padding: 18px;
         }
 
+        .form-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .btn-clear-form {
+            background: #ffffff;
+            color: var(--text-body);
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 6px 14px;
+            font-family: inherit;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-clear-form:hover {
+            background: #f1f5f9;
+            border-color: var(--brand-primary);
+            color: var(--brand-primary);
+        }
+
+        .auto-fill-hint {
+            font-size: 16px;
+            color: #047857;
+            font-weight: 700;
+            margin-top: 5px;
+            min-height: 22px;
+        }
+
         .form-group {
             margin-bottom: 14px;
         }
@@ -600,6 +635,10 @@
             margin-bottom: 14px;
         }
 
+        .dash-filter-row {
+            margin-bottom: 14px;
+        }
+
         .btn-sync-balance {
             background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
             color: #ffffff;
@@ -815,10 +854,15 @@
                     <div class="sync-status-msg" id="syncStatusMsg"></div>
                 </div>
 
+                <div class="dash-filter-row">
+                    <label for="dashboardFilterInput">🔎 ค้นหาด่วนในแดชบอร์ด (รหัสสินค้า, ชื่อสินค้า, Lot หรือพิกัด):</label>
+                    <input type="text" id="dashboardFilterInput" placeholder="พิมพ์คำค้นหา เช่น FG010009, 20261122 หรือ W01A0212..." oninput="filterDashboardTables()">
+                </div>
+
                 <div class="dash-card">
                     <div class="dash-card-title">📦 สรุปยอดคงเหลือแยกตามรหัสสินค้า Lot และหน่วย</div>
                     <div class="table-responsive">
-                        <table class="cycle-table">
+                        <table class="cycle-table" id="dashStockTable">
                             <thead>
                                 <tr>
                                     <th>รหัสสินค้า</th>
@@ -856,7 +900,7 @@
                 <div class="dash-card">
                     <div class="dash-card-title">📍 รายการพิกัด / ล็อกที่มีสินค้าคงเหลืออยู่ปัจจุบัน</div>
                     <div class="table-responsive">
-                        <table class="cycle-table">
+                        <table class="cycle-table" id="dashLocationTable">
                             <thead>
                                 <tr>
                                     <th>พิกัด (Location)</th>
@@ -890,7 +934,7 @@
                 <div class="dash-card">
                     <div class="dash-card-title">🕒 ความเคลื่อนไหวล่าสุด (10 รายการล่าสุด)</div>
                     <div class="table-responsive">
-                        <table class="cycle-table">
+                        <table class="cycle-table" id="dashMovementTable">
                             <thead>
                                 <tr>
                                     <th>วัน-เวลา</th>
@@ -1011,9 +1055,7 @@
             </div>
 
             <div class="selected-item-balance-box" id="selectedItemBalanceBox">
-                <div class="selected-item-meta" id="selectedItemMeta">
-                    ยังไม่ได้เลือกรหัสสินค้า — กรอกรหัสสินค้าหรือสแกนเพื่อดูยอดคงเหลือของสินค้านั้น
-                </div>
+                <div class="selected-item-meta" id="selectedItemMeta"></div>
                 <div class="selected-item-bal-wrap">
                     <div class="selected-item-bal-label">ยอดคงเหลือของสินค้านี้</div>
                     <div class="selected-item-bal-num" id="selectedItemBalNum">-</div>
@@ -1058,6 +1100,11 @@
             <div class="outbound-alert-box" id="outboundAlertBox"></div>
 
             <div class="form-card" id="mainFormPanel">
+                <div class="form-top-bar">
+                    <span style="font-weight: 800; color: #1e3a8a;">📝 แบบฟอร์มบันทึกรายการคลังสินค้า</span>
+                    <button type="button" class="btn-clear-form" onclick="clearFormFields()">🧹 ล้างค่าฟอร์ม</button>
+                </div>
+
                 <form action="/submit" method="POST" id="wmsForm" onsubmit="return handleFormSubmit()">
                     <input type="hidden" name="location" id="formLocationInput" value="{{ location }}">
 
@@ -1079,9 +1126,10 @@
                             <div class="form-group" style="margin-bottom: 10px;">
                                 <label>Item Code:</label>
                                 <div style="display: flex; gap: 6px;">
-                                    <input type="text" id="qrItemCode" placeholder="เช่น BP010001" onchange="fetchMasterForQR()">
+                                    <input type="text" id="qrItemCode" placeholder="เช่น BP010001" oninput="autoFetchMasterForQR()" onchange="fetchMasterForQR()">
                                     <button type="button" onclick="fetchMasterForQR()" style="background:var(--brand-primary);color:#ffffff;border:none;border-radius:10px;padding:0 16px;cursor:pointer;font-family:inherit;font-size:18px;font-weight:700;">ดึง</button>
                                 </div>
+                                <div class="auto-fill-hint" id="qrAutoHint"></div>
                             </div>
                             <div class="form-group" style="margin-bottom: 10px;">
                                 <label>Lot Serial (YYYYMMDD):</label>
@@ -1140,9 +1188,10 @@
                             </div>
 
                             <div style="display: flex; gap: 8px;" id="outboundSearchContainer">
-                                <input type="text" name="item_code" id="itemCodeInput" placeholder="สแกนหรือพิมพ์รหัสสินค้าเพื่อค้นหา..." style="flex: 1;" oninput="updateSelectedItemBalanceCard()" onchange="updateSelectedItemBalanceCard()">
+                                <input type="text" name="item_code" id="itemCodeInput" placeholder="สแกนหรือพิมพ์รหัสสินค้าเพื่อค้นหา..." style="flex: 1;" oninput="handleItemCodeInput()" onchange="handleItemCodeInput()">
                                 <button type="button" class="btn-search" id="btnSearchOutbound" onclick="searchOutboundLocation()">🔍 ค้นหา</button>
                             </div>
+                            <div class="auto-fill-hint" id="itemAutoHint"></div>
 
                             <div id="inboundScannerInputGroup" style="display: none; margin-top: 8px;">
                                 <button type="button" class="btn-scanner" id="btnScanItem" onclick="startItemScanner()">📷 สแกนครั้งที่ 2: สแกนบาร์โค้ดสินค้า</button>
@@ -1152,7 +1201,7 @@
 
                         <div class="form-group">
                             <label>ชื่อสินค้า (Product Name):</label>
-                            <input type="text" name="product_name" id="productNameInput" placeholder="ชื่อสินค้า...">
+                            <input type="text" name="product_name" id="productNameInput" placeholder="ชื่อสินค้า..." oninput="updateSelectedItemBalanceCard()">
                         </div>
 
                         <div class="form-grid-2">
@@ -1198,17 +1247,75 @@
         let hasOutboundStockAvailable = false;
         let selectedLotMaxBalance = null;
         let selectedLotUnit = "";
+        let inboundAutoTimer = null;
+        let qrAutoTimer = null;
+        let lastFetchedInboundCode = "";
+        let lastFetchedQRCode = "";
 
         function fmtNum(n) {
             return Number.isInteger(n) ? n.toLocaleString() : Number(n.toFixed(2)).toLocaleString();
         }
 
-        function findItemStockInfo(code, lot) {
-            const cLow = String(code || "").trim().toLowerCase();
-            if (!cLow || !Array.isArray(dashboardItemsData)) return null;
+        function filterDashboardTables() {
+            const inputEl = document.getElementById("dashboardFilterInput");
+            const q = inputEl ? inputEl.value.trim().toLowerCase() : "";
+            ["dashStockTable", "dashLocationTable", "dashMovementTable"].forEach(tableId => {
+                const table = document.getElementById(tableId);
+                if (!table || !table.tBodies || table.tBodies.length === 0) return;
+                Array.from(table.tBodies[0].rows).forEach(row => {
+                    if (row.cells.length === 1 && row.cells[0].colSpan > 1) return;
+                    const txt = row.innerText.toLowerCase();
+                    row.style.display = (!q || txt.includes(q)) ? "" : "none";
+                });
+            });
+        }
 
+        function clearFormFields() {
+            const statusVal = document.getElementById("statusSelect").value;
+            if (statusVal === "Create QR Label") {
+                document.getElementById("qrItemCode").value = "";
+                document.getElementById("qrLotSerial").value = "";
+                document.getElementById("qrDescription").value = "";
+                document.getElementById("qrPalletNo").value = "";
+                document.getElementById("qrQty").value = "";
+                document.getElementById("qrUnit").value = "";
+                document.getElementById("qrAutoHint").innerText = "";
+                lastFetchedQRCode = "";
+                syncQRUnitPresetButtons();
+                updateQRLabelPreview();
+                return;
+            }
+
+            if (!isLocationLockedByStock) {
+                document.getElementById("itemCodeInput").value = "";
+                document.getElementById("productNameInput").value = "";
+                document.getElementById("lotSerialInput").value = "";
+                document.getElementById("quantityInput").value = "1";
+                document.getElementById("unitInput").value = "";
+                document.getElementById("itemAutoHint").innerText = "";
+                lastFetchedInboundCode = "";
+                syncUnitPresetButtons();
+            }
+            if (statusVal === "Outbound") {
+                clearOutboundState();
+            }
+            updateSelectedItemBalanceCard();
+            validateOutboundQty();
+        }
+
+        function findItemStockInfo(code, lot, prodName) {
+            const cLow = String(code || "").trim().toLowerCase();
+            const nLow = String(prodName || "").trim().toLowerCase();
             const lLow = String(lot || "").trim().toLowerCase();
-            const matches = dashboardItemsData.filter(d => String(d.item_code || "").trim().toLowerCase() === cLow);
+            if (!Array.isArray(dashboardItemsData)) return null;
+
+            let matches = [];
+            if (nLow) {
+                matches = dashboardItemsData.filter(d => String(d.product_name || "").trim().toLowerCase() === nLow);
+            }
+            if (matches.length === 0 && cLow) {
+                matches = dashboardItemsData.filter(d => String(d.item_code || "").trim().toLowerCase() === cLow);
+            }
             if (matches.length === 0) return null;
 
             if (lLow) {
@@ -1219,32 +1326,39 @@
         }
 
         function updateSelectedItemBalanceCard() {
+            const boxEl = document.getElementById("selectedItemBalanceBox");
             const codeEl = document.getElementById("itemCodeInput");
+            const nameEl = document.getElementById("productNameInput");
             const lotEl = document.getElementById("lotSerialInput");
             const unitEl = document.getElementById("unitInput");
             const metaEl = document.getElementById("selectedItemMeta");
             const numEl = document.getElementById("selectedItemBalNum");
-            if (!codeEl || !metaEl || !numEl) return;
+            const statusVal = document.getElementById("statusSelect").value;
+            if (!boxEl || !codeEl || !metaEl || !numEl) return;
 
+            const isActiveMode = (statusVal === "Inbound" || statusVal === "Outbound");
             const code = codeEl.value.trim();
+            const name = nameEl ? nameEl.value.trim() : "";
             const lot = lotEl ? lotEl.value.trim() : "";
             const unit = unitEl ? unitEl.value.trim() : "";
 
-            if (!code) {
-                metaEl.innerHTML = "ยังไม่ได้เลือกรหัสสินค้า — กรอกรหัสสินค้าหรือสแกนเพื่อดูยอดคงเหลือของสินค้านั้น";
+            if (!isActiveMode || (!code && !name && !lot)) {
+                boxEl.style.display = "none";
+                metaEl.innerHTML = "";
                 numEl.innerText = "-";
                 return;
             }
 
-            const found = findItemStockInfo(code, lot);
+            boxEl.style.display = "flex";
+            const found = findItemStockInfo(code, lot, name);
             const lotDisplay = lot || (found && found.lot_serial && found.lot_serial !== "-" ? found.lot_serial : "-");
 
             if (found) {
                 const balVal = Math.max(parseFloat(String(found.balance || "0").replace(/,/g, "")) || 0, 0);
-                metaEl.innerHTML = `สินค้า: <b>${found.item_code}</b> — ${found.product_name}<br><span class="selected-lot-tag">Lot: ${lotDisplay}</span>`;
-                numEl.innerText = `${fmtNum(balVal)} ${found.unit || ""}`.trim();
+                metaEl.innerHTML = `สินค้า: <b>${found.product_name}</b> (${found.item_code})<br><span class="selected-lot-tag">Lot: ${lotDisplay}</span>`;
+                numEl.innerText = `${fmtNum(balVal)} ${found.unit || unit || ""}`.trim();
             } else {
-                metaEl.innerHTML = `รหัสสินค้า: <b>${code}</b><br><span class="selected-lot-tag">Lot: ${lotDisplay}</span>`;
+                metaEl.innerHTML = `สินค้า: <b>${name || code || "-"}</b><br><span class="selected-lot-tag">Lot: ${lotDisplay}</span>`;
                 numEl.innerText = `0 ${unit}`.trim();
             }
         }
@@ -1447,9 +1561,23 @@
             `;
         }
 
-        function fetchMasterForQR() {
+        function autoFetchMasterForQR() {
             const code = document.getElementById("qrItemCode").value.trim();
+            updateQRLabelPreview();
+            if (qrAutoTimer) clearTimeout(qrAutoTimer);
+            if (!code || code.length < 3) return;
+            qrAutoTimer = setTimeout(() => {
+                if (code.toLowerCase() !== lastFetchedQRCode.toLowerCase()) {
+                    fetchMasterForQR(true);
+                }
+            }, 350);
+        }
+
+        function fetchMasterForQR(silentIfNotFound = false) {
+            const code = document.getElementById("qrItemCode").value.trim();
+            const hintEl = document.getElementById("qrAutoHint");
             if (!code) {
+                if (hintEl) hintEl.innerText = "";
                 updateQRLabelPreview();
                 return;
             }
@@ -1457,15 +1585,16 @@
                 .then(res => res.json())
                 .then(data => {
                     if (data.success) {
+                        lastFetchedQRCode = code;
                         document.getElementById("qrDescription").value = data.description || data.product_name || "";
                         document.getElementById("qrUnit").value = data.unit || "";
+                        if (hintEl) hintEl.innerText = `✓ ดึงข้อมูลจาก Master_code แล้ว (${data.unit || "Pack"})`;
                         syncQRUnitPresetButtons();
-                        const qtyInput = document.getElementById("qrQty");
-                        qtyInput.value = "";
-                        qtyInput.placeholder = "กรอกจำนวน...";
-                        qtyInput.focus();
                     } else {
-                        alert(data.message || "ไม่พบข้อมูลรหัสสินค้านี้ในชีต Master_code");
+                        if (hintEl) hintEl.innerText = "";
+                        if (!silentIfNotFound) {
+                            alert(data.message || "ไม่พบข้อมูลรหัสสินค้านี้ในชีต Master_code");
+                        }
                     }
                     updateQRLabelPreview();
                 })
@@ -1686,19 +1815,52 @@
             validateOutboundQty();
         }
 
+        function handleItemCodeInput() {
+            const statusVal = document.getElementById("statusSelect").value;
+            const code = document.getElementById("itemCodeInput").value.trim();
+            const hintEl = document.getElementById("itemAutoHint");
+
+            if (statusVal === "Outbound") {
+                clearOutboundState();
+            }
+
+            updateSelectedItemBalanceCard();
+
+            if (!code) {
+                if (hintEl) hintEl.innerText = "";
+                return;
+            }
+
+            if (statusVal === "Inbound") {
+                if (inboundAutoTimer) clearTimeout(inboundAutoTimer);
+                if (code.length >= 3) {
+                    inboundAutoTimer = setTimeout(() => {
+                        if (code.toLowerCase() !== lastFetchedInboundCode.toLowerCase()) {
+                            fetchProductInfo();
+                        }
+                    }, 350);
+                }
+            }
+        }
+
         function fetchProductInfo() {
             if (document.getElementById("statusSelect").value === "Outbound") return;
             const code = document.getElementById("itemCodeInput").value.trim();
+            const hintEl = document.getElementById("itemAutoHint");
             if (code.length < 2) return;
 
             fetch(`/get_product_info?code=${encodeURIComponent(code)}`)
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
+                        lastFetchedInboundCode = code;
                         document.getElementById("productNameInput").value = data.product_name;
                         document.getElementById("unitInput").value = data.unit;
+                        if (hintEl) hintEl.innerText = `✓ ดึงชื่อสินค้าและหน่วยจาก Master_code อัตโนมัติแล้ว`;
                         syncUnitPresetButtons();
                         if (data.lot_serial) document.getElementById("lotSerialInput").value = data.lot_serial;
+                    } else if (hintEl) {
+                        hintEl.innerText = "";
                     }
                     updateSelectedItemBalanceCard();
                 })
@@ -1779,6 +1941,7 @@
         function searchOutboundLocation() {
             const codeInput = document.getElementById("itemCodeInput");
             const code = codeInput ? codeInput.value.trim() : "";
+            const hintEl = document.getElementById("itemAutoHint");
             if (!code) {
                 alert("กรุณาสแกนหรือกรอกรหัสสินค้าก่อนกดค้นหา");
                 return;
@@ -1787,6 +1950,7 @@
             if (isSearchingOutbound) return;
             isSearchingOutbound = true;
             clearOutboundState();
+            if (hintEl) hintEl.innerText = "⏳ กำลังค้นหายอดคงเหลือ...";
 
             fetch(`/search_outbound?code=${encodeURIComponent(code)}&t=${new Date().getTime()}`)
                 .then(response => response.json())
@@ -1801,6 +1965,7 @@
                     if (validOptions.length > 0) {
                         hasOutboundStockAvailable = true;
                         document.getElementById("productNameInput").value = data.product_name || "";
+                        if (hintEl) hintEl.innerText = `✓ พบสต็อกพร้อมเบิกจ่าย (${validOptions.length} รายการ)`;
 
                         const uniqueMap = new Map();
                         validOptions.forEach(opt => {
@@ -1826,6 +1991,7 @@
                         return;
                     }
 
+                    if (hintEl) hintEl.innerText = "";
                     document.getElementById("productNameInput").value = "";
                     document.getElementById("lotSerialInput").value = "";
                     document.getElementById("unitInput").value = "";
@@ -1839,6 +2005,7 @@
                 })
                 .catch(err => {
                     isSearchingOutbound = false;
+                    if (hintEl) hintEl.innerText = "";
                     console.error("Error:", err);
                     showOutboundAlert("❌ เกิดข้อผิดพลาดในการเชื่อมต่อเพื่อค้นหาข้อมูลสินค้า");
                 });
@@ -1889,7 +2056,6 @@
 
             if (statusSelect === "Inbound") {
                 if (mainFormPanel) mainFormPanel.style.display = "block";
-                if (selectedItemBox) selectedItemBox.style.display = "flex";
                 inboundContainer.style.display = "block";
                 inboundScannerGroup.style.display = "block";
                 outboundSearchContainer.style.display = "flex";
@@ -1901,7 +2067,6 @@
                 if (initialInboundLocation) checkLocationStock(initialInboundLocation);
             } else if (statusSelect === "Outbound") {
                 if (mainFormPanel) mainFormPanel.style.display = "block";
-                if (selectedItemBox) selectedItemBox.style.display = "flex";
                 outboundScannerGroup.style.display = "block";
                 outboundSearchContainer.style.display = "flex";
                 document.getElementById("btnSearchOutbound").style.display = "inline-block";
@@ -1938,6 +2103,12 @@
 
         function handleFormSubmit() {
             const statusSelect = document.getElementById("statusSelect").value;
+            const qtyVal = parseFloat(String(document.getElementById("quantityInput").value || "0").replace(/,/g, ""));
+            if (Number.isNaN(qtyVal) || qtyVal <= 0) {
+                alert("กรุณากรอกจำนวนให้มากกว่า 0");
+                return false;
+            }
+
             if (statusSelect === "Inbound") {
                 if (isLocationLockedByStock) {
                     alert("ล็อกนี้มีสินค้าอยู่แล้ว ไม่สามารถบันทึกเพิ่มได้");
