@@ -166,7 +166,7 @@
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 10px;
-            margin-bottom: 14px;
+            margin-bottom: 16px;
         }
 
         .menu-tile-btn {
@@ -229,58 +229,13 @@
             flex-wrap: wrap;
         }
 
-        .notice-link-btn {
-            background: #ffffff;
-            border: 1px solid #fcd34d;
-            color: #b45309;
-            border-radius: 8px;
-            padding: 6px 14px;
-            font-family: inherit;
-            font-size: 17px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .action-pair-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin-bottom: 14px;
-        }
-
-        .btn-brand-solid {
-            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-            color: #ffffff;
-            border: none;
-            border-radius: 11px;
-            padding: 12px 16px;
-            font-family: inherit;
-            font-size: 19px;
-            font-weight: 700;
-            cursor: pointer;
-            width: 100%;
-        }
-
-        .btn-white-outline {
-            background: #ffffff;
-            color: var(--text-main);
-            border: 1px solid var(--border-strong);
-            border-radius: 11px;
-            padding: 12px 16px;
-            font-family: inherit;
-            font-size: 19px;
-            font-weight: 700;
-            cursor: pointer;
-            width: 100%;
-        }
-
         .selected-item-balance-box {
             background: linear-gradient(135deg, #eff6ff 0%, #ecfdf5 100%);
             border: 2px solid var(--border-strong);
             border-radius: 14px;
             padding: 15px 18px;
             margin-bottom: 16px;
-            display: flex;
+            display: none;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
@@ -841,26 +796,6 @@
                 <button type="button" class="menu-tile-btn wide-tile" data-mode="Create QR Label" onclick="selectModeTab('Create QR Label')">🏷️ สร้าง &amp; ปริ้นป้าย QR Code แปะสินค้า</button>
             </div>
 
-            <div class="notice-banner" id="stockNoticeBanner">
-                <span>🔔 ยอดคงเหลือด้านล่างคิดตาม "สินค้ารหัสเดียวกัน + Lot เดียวกัน + หน่วยเดียวกัน" หากกรอกเกินยอดคงเหลือจะขึ้นกรอบแดง</span>
-                <button type="button" class="notice-link-btn" onclick="selectModeTab('Dashboard')">ดูตารางสต็อก</button>
-            </div>
-
-            <div class="action-pair-grid">
-                <button type="button" class="btn-brand-solid" id="btnQuickSyncBalance" onclick="refreshAndSyncBalance()">🔄 อัปเดต Balance ใน Sheets</button>
-                <button type="button" class="btn-white-outline" onclick="selectModeTab('Cycle Count')">🔍 ค้นหารายการย้อนหลัง</button>
-            </div>
-
-            <div class="selected-item-balance-box" id="selectedItemBalanceBox">
-                <div class="selected-item-meta" id="selectedItemMeta">
-                    ยังไม่ได้เลือกรหัสสินค้า — กรอกรหัสสินค้าหรือสแกนเพื่อดูยอดคงเหลือของสินค้านั้น
-                </div>
-                <div class="selected-item-bal-wrap">
-                    <div class="selected-item-bal-label">ยอดคงเหลือของสินค้านี้</div>
-                    <div class="selected-item-bal-num" id="selectedItemBalNum">-</div>
-                </div>
-            </div>
-
             {% if success %}
                 <div class="alert-success">
                     ✅ บันทึกข้อมูลเข้าสู่ระบบ Google Sheets เรียบร้อยแล้ว!
@@ -868,6 +803,10 @@
             {% endif %}
 
             <div class="dashboard-section" id="dashboardSection">
+                <div class="notice-banner" id="stockNoticeBanner">
+                    <span>🔔 ยอดคงเหลือคิดตาม "ชื่อสินค้าเดียวกัน + Lot Serial เดียวกัน" และหากกรอกเกินยอดคงเหลือตอนเบิกจะขึ้นกรอบแดง</span>
+                </div>
+
                 <div class="dashboard-header-row">
                     <h3 style="margin: 0; color: var(--text-main); font-size: 21px;">📊 แดชบอร์ดสรุปสต็อกคลังสินค้า (DATA_WH)</h3>
                     <button type="button" class="btn-sync-balance" id="btnSyncBalance" onclick="refreshAndSyncBalance()">
@@ -1071,6 +1010,16 @@
                 {% endif %}
             </div>
 
+            <div class="selected-item-balance-box" id="selectedItemBalanceBox">
+                <div class="selected-item-meta" id="selectedItemMeta">
+                    ยังไม่ได้เลือกรหัสสินค้า — กรอกรหัสสินค้าหรือสแกนเพื่อดูยอดคงเหลือของสินค้านั้น
+                </div>
+                <div class="selected-item-bal-wrap">
+                    <div class="selected-item-bal-label">ยอดคงเหลือของสินค้านี้</div>
+                    <div class="selected-item-bal-num" id="selectedItemBalNum">-</div>
+                </div>
+            </div>
+
             <div id="inboundLocationContainer">
                 <div class="location-box {% if location %}has-location{% else %}no-location{% endif %}">
                     📍 ตำแหน่งล็อกสินค้า (สแกนครั้งที่ 1):
@@ -1254,33 +1203,17 @@
             return Number.isInteger(n) ? n.toLocaleString() : Number(n.toFixed(2)).toLocaleString();
         }
 
-        function normUnitJS(u) {
-            const s = String(u || "").trim().toLowerCase();
-            if (s === "catons" || s === "carton" || s === "cartons") return "cartons";
-            if (s === "pack" || s === "packs") return "pack";
-            return s;
-        }
-
-        function findItemStockInfo(code, lot, unit) {
+        function findItemStockInfo(code, lot) {
             const cLow = String(code || "").trim().toLowerCase();
             if (!cLow || !Array.isArray(dashboardItemsData)) return null;
 
             const lLow = String(lot || "").trim().toLowerCase();
-            const uNorm = normUnitJS(unit);
             const matches = dashboardItemsData.filter(d => String(d.item_code || "").trim().toLowerCase() === cLow);
             if (matches.length === 0) return null;
 
-            if (lLow && uNorm) {
-                const exactLotUnit = matches.find(d => String(d.lot_serial || "").trim().toLowerCase() === lLow && normUnitJS(d.unit) === uNorm);
-                if (exactLotUnit) return exactLotUnit;
-            }
             if (lLow) {
                 const exactLot = matches.find(d => String(d.lot_serial || "").trim().toLowerCase() === lLow);
                 if (exactLot) return exactLot;
-            }
-            if (uNorm) {
-                const exactUnit = matches.find(d => normUnitJS(d.unit) === uNorm);
-                if (exactUnit) return exactUnit;
             }
             return matches[0];
         }
@@ -1303,7 +1236,7 @@
                 return;
             }
 
-            const found = findItemStockInfo(code, lot, unit);
+            const found = findItemStockInfo(code, lot);
             const lotDisplay = lot || (found && found.lot_serial && found.lot_serial !== "-" ? found.lot_serial : "-");
 
             if (found) {
@@ -1318,13 +1251,11 @@
 
         function refreshAndSyncBalance() {
             const btn = document.getElementById("btnSyncBalance");
-            const quickBtn = document.getElementById("btnQuickSyncBalance");
             const msgBox = document.getElementById("syncStatusMsg");
             if (btn) {
                 btn.disabled = true;
                 btn.innerText = "⏳ กำลังอัปเดต Balance...";
             }
-            if (quickBtn) quickBtn.disabled = true;
             if (msgBox) {
                 msgBox.className = "sync-status-msg";
                 msgBox.style.display = "none";
@@ -1348,7 +1279,6 @@
                             btn.disabled = false;
                             btn.innerText = "🔄 รีเฟรชและอัปเดต Balance ใน Google Sheets";
                         }
-                        if (quickBtn) quickBtn.disabled = false;
                         if (msgBox) {
                             msgBox.className = "sync-status-msg err";
                             msgBox.innerText = "❌ อัปเดตไม่สำเร็จ: " + ((data && data.message) || "เกิดข้อผิดพลาด");
@@ -1362,7 +1292,6 @@
                         btn.disabled = false;
                         btn.innerText = "🔄 รีเฟรชและอัปเดต Balance ใน Google Sheets";
                     }
-                    if (quickBtn) quickBtn.disabled = false;
                     if (msgBox) {
                         msgBox.className = "sync-status-msg err";
                         msgBox.innerText = "❌ ไม่สามารถเชื่อมต่อเพื่ออัปเดต Balance ได้";
@@ -1929,6 +1858,7 @@
             const searchSection = document.getElementById("searchSection");
             const dashboardSection = document.getElementById("dashboardSection");
             const qrLabelSection = document.getElementById("qrLabelSection");
+            const selectedItemBox = document.getElementById("selectedItemBalanceBox");
             const inboundContainer = document.getElementById("inboundLocationContainer");
             const inboundScannerGroup = document.getElementById("inboundScannerInputGroup");
             const outboundScannerGroup = document.getElementById("outboundScannerInputGroup");
@@ -1945,6 +1875,7 @@
             searchSection.style.display = "none";
             if (dashboardSection) dashboardSection.style.display = "none";
             qrLabelSection.style.display = "none";
+            if (selectedItemBox) selectedItemBox.style.display = "none";
             inboundContainer.style.display = "none";
             inboundScannerGroup.style.display = "none";
             outboundScannerGroup.style.display = "none";
@@ -1958,6 +1889,7 @@
 
             if (statusSelect === "Inbound") {
                 if (mainFormPanel) mainFormPanel.style.display = "block";
+                if (selectedItemBox) selectedItemBox.style.display = "flex";
                 inboundContainer.style.display = "block";
                 inboundScannerGroup.style.display = "block";
                 outboundSearchContainer.style.display = "flex";
@@ -1969,6 +1901,7 @@
                 if (initialInboundLocation) checkLocationStock(initialInboundLocation);
             } else if (statusSelect === "Outbound") {
                 if (mainFormPanel) mainFormPanel.style.display = "block";
+                if (selectedItemBox) selectedItemBox.style.display = "flex";
                 outboundScannerGroup.style.display = "block";
                 outboundSearchContainer.style.display = "flex";
                 document.getElementById("btnSearchOutbound").style.display = "inline-block";
