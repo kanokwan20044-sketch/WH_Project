@@ -199,222 +199,201 @@
             box-shadow: 0 6px 14px rgba(37, 99, 235, 0.22);
         }
 
-        .menu-tile-btn.wide-tile {
-            grid-column: span 2;
-            justify-content: center;
-            background: var(--brand-mint-soft);
-            border-color: var(--brand-mint-border);
-            color: #047857;
-        }
-
-        .menu-tile-btn.wide-tile.active {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
-            border-color: #059669;
-            color: #ffffff !important;
-        }
-
-        /* Warehouse Visual Map Styles */
+        /* Warehouse Map Styling */
         .wh-map-section {
             background: var(--bg-soft);
             border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 16px;
+            border-radius: 16px;
+            padding: 18px;
             display: none;
             margin-bottom: 14px;
         }
 
-        .wh-map-container {
+        .map-interactive-wrapper {
             background: #ffffff;
             border: 2px solid var(--border-strong);
             border-radius: 14px;
             padding: 14px;
+            margin-bottom: 16px;
             overflow-x: auto;
         }
 
-        .floor-plan-box {
-            min-width: 840px;
-            background: #fafcff;
-            border: 2px dashed #cbd5e1;
-            border-radius: 12px;
-            padding: 14px;
+        .map-layout-canvas {
+            position: relative;
+            min-width: 860px;
+            max-width: 920px;
+            margin: 0 auto;
         }
 
-        .plan-header-controls {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 12px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        .level-selector-row {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .level-btn {
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            padding: 5px 12px;
+        .map-base-img {
+            width: 100%;
+            height: auto;
+            display: block;
             border-radius: 8px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .map-overlay-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .map-pin-btn {
+            position: absolute;
+            pointer-events: auto;
+            transform: translate(-50%, -50%);
+            border-radius: 6px;
+            padding: 2px 4px;
+            font-size: 11px;
+            font-weight: 800;
             font-family: inherit;
-            font-size: 17px;
+            cursor: pointer;
+            border: 1.5px solid transparent;
+            line-height: 1;
+            white-space: nowrap;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .map-pin-btn:hover {
+            transform: translate(-50%, -50%) scale(1.18);
+            z-index: 10;
+        }
+
+        .map-pin-btn.pin-free {
+            background: #dcfce7;
+            color: #166534;
+            border-color: #86efac;
+            box-shadow: 0 2px 5px rgba(22, 101, 52, 0.2);
+        }
+
+        .map-pin-btn.pin-busy {
+            background: #3b82f6;
+            color: #ffffff;
+            border-color: #1d4ed8;
+            box-shadow: 0 2px 5px rgba(37, 99, 235, 0.3);
+        }
+
+        .rack-tab-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .rack-tab-btn {
+            border: 1px solid var(--border-strong);
+            background: #ffffff;
+            color: #1e3a8a;
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-family: inherit;
+            font-size: 18px;
             font-weight: 700;
-            color: var(--text-body);
             cursor: pointer;
         }
 
-        .level-btn.active {
+        .rack-tab-btn.active {
             background: var(--brand-primary);
             border-color: var(--brand-primary);
             color: #ffffff;
         }
 
-        .map-legend-pills {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            font-size: 16px;
-            font-weight: 700;
-        }
-
-        .legend-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 3px 8px;
-            border-radius: 6px;
-        }
-
-        .legend-tag.free { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-        .legend-tag.busy { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
-        .legend-tag.staging { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-
-        .plan-main-grid {
-            display: grid;
-            grid-template-columns: 140px 1fr 115px;
-            gap: 12px;
-            align-items: start;
-        }
-
-        .plan-center-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .staging-area-box {
-            background: #fef9c3;
-            border: 2px dashed #ca8a04;
-            border-radius: 10px;
-            padding: 10px 8px;
-            text-align: center;
-            font-weight: 800;
-            color: #854d0e;
-            font-size: 16px;
-            margin-bottom: 10px;
-        }
-
-        .rack-block {
-            background: #ffffff;
-            border: 1.5px solid var(--border-color);
-            border-radius: 10px;
-            padding: 8px;
-        }
-
-        .rack-title-tag {
-            font-size: 16px;
-            font-weight: 800;
-            margin-bottom: 6px;
+        .map-filter-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px;
         }
 
-        .rack-row-cells {
+        .map-legend {
             display: flex;
-            gap: 4px;
-            overflow-x: auto;
-            padding-bottom: 2px;
-        }
-
-        .rack-col-cells {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .bay-unit {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            flex-shrink: 0;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
-            padding: 3px;
-            background: #f8fafc;
-            min-width: 44px;
-            text-align: center;
-        }
-
-        .bay-label {
-            font-size: 13px;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 17px;
             font-weight: 700;
-            color: #64748b;
         }
 
-        .cell-sub-slots {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 2px;
+        .map-bay-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
         }
 
-        .loc-slot-cell {
-            padding: 4px 2px;
-            border-radius: 4px;
-            font-size: 13px;
+        .map-bay-title {
+            font-size: 19px;
             font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+
+        .map-slot-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .map-slot-btn {
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-family: inherit;
+            font-size: 18px;
+            font-weight: 800;
+            text-align: left;
             cursor: pointer;
-            border: 1px solid transparent;
-            user-select: none;
-            transition: all 0.1s ease;
-            line-height: 1.1;
+            border: 1.5px solid transparent;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
         }
 
-        .loc-slot-cell.free {
-            background: #dcfce7;
-            color: #15803d;
+        .map-slot-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+        }
+
+        .map-slot-btn.slot-free {
+            background: #f0fdf4;
             border-color: #86efac;
+            color: #166534;
         }
 
-        .loc-slot-cell.free:hover {
-            background: #bbf7d0;
-            transform: scale(1.08);
+        .map-slot-btn.slot-busy {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1d4ed8;
         }
 
-        .loc-slot-cell.busy {
-            background: #3b82f6;
-            color: #ffffff;
-            border-color: #2563eb;
+        .map-slot-sub {
+            display: block;
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: 3px;
         }
 
-        .loc-slot-cell.busy:hover {
-            background: #1d4ed8;
-            transform: scale(1.08);
+        .map-slot-btn.slot-free .map-slot-sub {
+            color: #15803d;
         }
 
-        .loc-detail-popup {
+        .map-slot-btn.slot-busy .map-slot-sub {
+            color: #2563eb;
+        }
+
+        .map-detail-box {
             background: #eff6ff;
             border: 2px solid var(--border-strong);
             border-radius: 12px;
-            padding: 12px 16px;
-            margin-top: 12px;
+            padding: 14px 16px;
+            margin-top: 14px;
             display: none;
             font-size: 18px;
         }
@@ -996,10 +975,14 @@
             margin-top: 12px;
         }
 
+        @media (max-width: 780px) {
+            .map-slot-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
         @media (max-width: 680px) {
             body { padding: 8px; }
             .container { border-radius: 14px; }
-            .form-grid-2, .qr-grid-2, .summary-grid, .date-row { grid-template-columns: 1fr; flex-direction: column; }
+            .tile-menu-grid, .form-grid-2, .qr-grid-2, .summary-grid, .date-row, .map-slot-grid { grid-template-columns: 1fr; flex-direction: column; }
             .printable-label-card { flex-direction: column; text-align: center; }
             .label-logo-img { margin: 0 auto 8px auto; }
         }
@@ -1038,7 +1021,7 @@
                 <button type="button" class="menu-tile-btn" data-mode="Outbound" onclick="selectModeTab('Outbound')">📤 เบิกออก (Outbound)</button>
                 <button type="button" class="menu-tile-btn" data-mode="Cycle Count" onclick="selectModeTab('Cycle Count')">📋 ตรวจนับ / ค้นหาประวัติ</button>
                 <button type="button" class="menu-tile-btn" data-mode="Dashboard" onclick="selectModeTab('Dashboard')">📊 สรุปสต็อก / แดชบอร์ด</button>
-                <button type="button" class="menu-tile-btn" data-mode="Warehouse Map" onclick="selectModeTab('Warehouse Map')">🗺️ แผนผังคลังจำลอง</button>
+                <button type="button" class="menu-tile-btn" data-mode="Warehouse Map" onclick="selectModeTab('Warehouse Map')">🗺️ ผังคลัง (เช็กช่องว่าง)</button>
                 <button type="button" class="menu-tile-btn" data-mode="Create QR Label" onclick="selectModeTab('Create QR Label')">🏷️ สร้าง &amp; ปริ้นป้าย QR</button>
             </div>
 
@@ -1048,94 +1031,56 @@
                 </div>
             {% endif %}
 
-            <!-- ผังคลังสินค้าแบบจำลอง 2D แปลนจริง -->
+            <!-- ผังตำแหน่งจัดเก็บคลังสินค้า (W01) -->
             <div class="wh-map-section" id="visualMapSection">
-                <div class="wh-map-container">
-                    <div class="plan-header-controls">
-                        <div>
-                            <strong style="color: #1e3a8a; font-size: 21px;">🗺️ แบบจำลองผังคลังสินค้าจริง (Warehouse W01 Layout)</strong>
-                            <div style="font-size: 16px; color: var(--text-muted); margin-top: 2px;">
-                                คลิกช่อง <span style="color:#16a34a; font-weight:700;">สีเขียว</span> เพื่อเลือกพิกัดว่างไปรับเข้า หรือคลิกช่อง <span style="color:#2563eb; font-weight:700;">สีน้ำเงิน</span> เพื่อดูสินค้าคงเหลือ
-                            </div>
-                        </div>
-                        <div class="level-selector-row">
-                            <span style="font-size: 17px; font-weight: 700;">ชั้นวาง:</span>
-                            <button type="button" class="level-btn active" data-level="1" onclick="setMapLevel(1)">ชั้น 1</button>
-                            <button type="button" class="level-btn" data-level="2" onclick="setMapLevel(2)">ชั้น 2</button>
-                            <button type="button" class="level-btn" data-level="3" onclick="setMapLevel(3)">ชั้น 3</button>
-                        </div>
-                        <div class="map-legend-pills">
-                            <span class="legend-tag free">■ ว่าง</span>
-                            <span class="legend-tag busy">■ มีสินค้า</span>
-                            <span class="legend-tag staging">■ พื้นที่พัก</span>
-                        </div>
-                    </div>
-
-                    <div class="floor-plan-box">
-                        <div class="rack-block" style="margin-bottom: 12px;">
-                            <div class="rack-title-tag">
-                                <span style="color: #b91c1c;">📍 RACK A (A01 - A16)</span>
-                                <span style="font-size:14px;color:#64748b;">ด้านบนฝั่งสำนักงาน</span>
-                            </div>
-                            <div class="rack-row-cells" id="rackA_row"></div>
-                        </div>
-
-                        <div class="plan-main-grid">
-                            <div>
-                                <div class="staging-area-box">
-                                    📦 พื้นที่พักสินค้า 1<br>
-                                    <span style="font-size:13px; font-weight: normal;">(ใกล้ประตูหนีไฟ)</span>
-                                </div>
-                                <div class="rack-block">
-                                    <div class="rack-title-tag" style="color: #166534;">RACK B (B08-B01)</div>
-                                    <div class="rack-col-cells" id="rackB_col"></div>
-                                </div>
-                                <div class="staging-area-box" style="margin-top: 10px;">
-                                    📦 พื้นที่พักสินค้า 2<br>
-                                    <span style="font-size:13px; font-weight: normal;">(ใกล้ลิฟต์ขนย้าย)</span>
-                                </div>
-                            </div>
-
-                            <div class="plan-center-stack">
-                                <div class="rack-block">
-                                    <div class="rack-title-tag">
-                                        <span style="color: #b45309;">📍 RACK C (C01 - C16)</span>
-                                        <span style="font-size:14px;color:#64748b;">แร็กกลางแถวบน</span>
-                                    </div>
-                                    <div class="rack-row-cells" id="rackC_row"></div>
-                                </div>
-
-                                <div class="rack-block">
-                                    <div class="rack-title-tag">
-                                        <span style="color: #7c2d12;">📍 RACK D (D01 - D16)</span>
-                                        <span style="font-size:14px;color:#64748b;">แร็กกลางแถวล่าง</span>
-                                    </div>
-                                    <div class="rack-row-cells" id="rackD_row"></div>
-                                </div>
-                            </div>
-
-                            <div>
-                                <div class="rack-block">
-                                    <div class="rack-title-tag" style="color: #4338ca;">RACK F (F1-F8)</div>
-                                    <div class="rack-col-cells" id="rackF_col"></div>
-                                </div>
-                                <div style="margin-top: 10px; border: 2px dashed #94a3b8; border-radius: 8px; padding: 14px 6px; text-align: center; font-size: 15px; font-weight: bold; color: #475569;">
-                                    🚪 ทางออก / ประตูคลัง
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="rack-block" style="margin-top: 12px;">
-                            <div class="rack-title-tag">
-                                <span style="color: #047857;">📍 RACK E (E01 - E12) — ZONE PACKAGING</span>
-                                <span style="font-size:14px;color:#64748b;">แนวด้านล่าง</span>
-                            </div>
-                            <div class="rack-row-cells" id="rackE_row"></div>
-                        </div>
-                    </div>
-
-                    <div class="loc-detail-popup" id="slotDetailPopup"></div>
+                <div class="dashboard-header-row">
+                    <h3 style="margin: 0; color: #1e3a8a; font-size: 22px;">🗺️ ผังตำแหน่งจัดเก็บคลังสินค้า (W01) — เช็กช่องว่างและมีของ</h3>
                 </div>
+
+                <!-- 1. แผนผังแปลนจำลองแบบ Interactive Overlay วางทับรูปจริง -->
+                <div class="map-interactive-wrapper">
+                    <div style="font-weight: 800; color: #1e3a8a; font-size: 18px; margin-bottom: 8px;">
+                        📌 แผนผังจำลองเชิงพื้นที่จริง (Warehouse Visual Floor Plan):
+                    </div>
+                    <div class="map-layout-canvas">
+                        <img src="/static/warehouse_layout.png" alt="ผังคลังสินค้า W01" class="map-base-img" onerror="this.parentElement.style.display='none';">
+                        <div class="map-overlay-layer" id="mapOverlayPins"></div>
+                    </div>
+                </div>
+
+                <!-- 2. การ์ดแยกรายช่องแร็กแบบกดง่าย พร้อมตัวกรอง -->
+                <div class="rack-tab-row" id="rackTabs">
+                    <button type="button" class="rack-tab-btn active" data-rack="A" onclick="selectRackTab('A')">RACK A (A01–A16)</button>
+                    <button type="button" class="rack-tab-btn" data-rack="B" onclick="selectRackTab('B')">RACK B (B01–B08)</button>
+                    <button type="button" class="rack-tab-btn" data-rack="C" onclick="selectRackTab('C')">RACK C (C01–C16)</button>
+                    <button type="button" class="rack-tab-btn" data-rack="D" onclick="selectRackTab('D')">RACK D (D01–D16)</button>
+                    <button type="button" class="rack-tab-btn" data-rack="E" onclick="selectRackTab('E')">RACK E Packaging (E01–E12)</button>
+                    <button type="button" class="rack-tab-btn" data-rack="F" onclick="selectRackTab('F')">RACK F (F1–F8)</button>
+                </div>
+
+                <div class="map-filter-bar">
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <select id="mapLevelFilter" style="width: auto; padding: 7px 12px; font-size: 18px;" onchange="renderWarehouseMapCards()">
+                            <option value="ALL">ทุกชั้น (Level 1–3)</option>
+                            <option value="1">ชั้นที่ 1 (ล่าง)</option>
+                            <option value="2">ชั้นที่ 2 (กลาง)</option>
+                            <option value="3">ชั้นที่ 3 (บน)</option>
+                        </select>
+                        <select id="mapStatusFilter" style="width: auto; padding: 7px 12px; font-size: 18px;" onchange="renderWarehouseMapCards()">
+                            <option value="ALL">ทั้งหมด (ว่าง + มีของ)</option>
+                            <option value="FREE">เฉพาะช่องว่าง</option>
+                            <option value="BUSY">เฉพาะช่องที่มีของ</option>
+                        </select>
+                    </div>
+                    <div class="map-legend">
+                        <span style="color: #166534;">■ ว่าง (กดเลือกใช้รับเข้า)</span>
+                        <span style="color: #1d4ed8;">■ มีของ (กดดูรายละเอียด)</span>
+                    </div>
+                </div>
+
+                <div id="warehouseMapCardsGrid"></div>
+
+                <div class="map-detail-box" id="slotDetailPopup"></div>
             </div>
 
             <div class="dashboard-section" id="dashboardSection">
@@ -1371,7 +1316,7 @@
                             <option value="Outbound">Outbound (เบิกจ่ายสินค้า)</option>
                             <option value="Cycle Count">Cycle Count (ตรวจนับสต็อก)</option>
                             <option value="Dashboard">Dashboard (แดชบอร์ดสรุปสต็อก)</option>
-                            <option value="Warehouse Map">Warehouse Map (แผนผังคลังจำลอง)</option>
+                            <option value="Warehouse Map">Warehouse Map (ผังคลังสินค้า)</option>
                             <option value="Create QR Label">Create QR Label (สร้าง &amp; ปริ้น QR Code แปะสินค้า)</option>
                         </select>
                     </div>
@@ -1511,101 +1456,149 @@
         let qrAutoTimer = null;
         let lastFetchedInboundCode = "";
         let lastFetchedQRCode = "";
-        let currentMapLevel = 1;
+        let activeMapRack = "A";
 
-        function setMapLevel(lvl) {
-            currentMapLevel = lvl;
-            document.querySelectorAll('.level-btn').forEach(btn => {
-                btn.classList.toggle('active', parseInt(btn.getAttribute('data-level'), 10) === lvl);
+        const RACK_CONFIG = {
+            "A": { count: 16, prefix2: "0", slotsPerLevel: 2 },
+            "B": { count: 8, prefix2: "0", slotsPerLevel: 2 },
+            "C": { count: 16, prefix2: "0", slotsPerLevel: 2 },
+            "D": { count: 16, prefix2: "0", slotsPerLevel: 2 },
+            "E": { count: 12, prefix2: "0", slotsPerLevel: 2 },
+            "F": { count: 8, prefix2: "", slotsPerLevel: 2 }
+        };
+
+        // พิกัดเปอร์เซ็นต์บนภาพแปลนจริง warehouse_layout.png สำหรับปักหมุด
+        const OVERLAY_POSITIONS = {
+            "A": { xStart: 26, xStep: 3.9, y: 7 },
+            "B": { yStart: 25, yStep: 5.8, x: 6.5 },
+            "C": { xStart: 28, xStep: 4.3, y: 50 },
+            "D": { xStart: 28, xStep: 4.3, y: 67 },
+            "E": { xStart: 32, xStep: 5.1, y: 92 },
+            "F": { yStart: 4, yStep: 4.4, x: 94.5 }
+        };
+
+        function buildLocationCode(rack, bayIdx, level, subSlot) {
+            const cfg = RACK_CONFIG[rack] || { prefix2: "0" };
+            const bayStr = cfg.prefix2 === "0" ? String(bayIdx).padStart(2, "0") : String(bayIdx);
+            return `W01${rack}${bayStr}${level}${subSlot}`;
+        }
+
+        function renderOverlayPins() {
+            const overlay = document.getElementById("mapOverlayPins");
+            if (!overlay) return;
+            overlay.innerHTML = "";
+
+            Object.keys(OVERLAY_POSITIONS).forEach(rack => {
+                const conf = OVERLAY_POSITIONS[rack];
+                const rConf = RACK_CONFIG[rack];
+                for (let bay = 1; bay <= rConf.count; bay++) {
+                    let hasAnyStock = false;
+                    let lastCode = "";
+                    for (let lv = 1; lv <= 3; lv++) {
+                        for (let sub = 1; sub <= 2; sub++) {
+                            const code = buildLocationCode(rack, bay, lv, sub);
+                            lastCode = code;
+                            if (occupiedMapData[code] && occupiedMapData[code].length > 0) {
+                                hasAnyStock = true;
+                                break;
+                            }
+                        }
+                        if (hasAnyStock) break;
+                    }
+
+                    const pin = document.createElement("button");
+                    pin.type = "button";
+                    pin.className = "map-pin-btn " + (hasAnyStock ? "pin-busy" : "pin-free");
+                    const label = (rack === 'F') ? `${rack}${bay}` : `${rack}${String(bay).padStart(2, "0")}`;
+                    pin.innerText = label;
+
+                    let posX = 0, posY = 0;
+                    if (rack === "B") {
+                        posX = conf.x;
+                        posY = conf.yStart + (8 - bay) * conf.yStep;
+                    } else if (rack === "F") {
+                        posX = conf.x;
+                        posY = conf.yStart + (bay - 1) * conf.yStep;
+                    } else {
+                        posX = conf.xStart + (bay - 1) * conf.xStep;
+                        posY = conf.y;
+                    }
+
+                    pin.style.left = posX + "%";
+                    pin.style.top = posY + "%";
+                    pin.onclick = function() {
+                        selectRackTab(rack);
+                        showMapSlotDetail(lastCode);
+                    };
+                    overlay.appendChild(pin);
+                }
             });
-            renderFullWarehouseVisualMap();
         }
 
-        function buildMapCode(rack, bayNum, lv, sub) {
-            const bayStr = (rack === 'F') ? String(bayNum) : String(bayNum).padStart(2, '0');
-            return `W01${rack}${bayStr}${lv}${sub}`;
+        function selectRackTab(rack) {
+            activeMapRack = rack;
+            document.querySelectorAll(".rack-tab-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.getAttribute("data-rack") === rack);
+            });
+            document.getElementById("slotDetailPopup").style.display = "none";
+            renderWarehouseMapCards();
         }
 
-        function renderMapBayHTML(rack, bayNum) {
-            const bayLabel = (rack === 'F') ? `${rack}${bayNum}` : `${rack}${String(bayNum).padStart(2, '0')}`;
-            let cells = '';
-            for (let sub = 1; sub <= 2; sub++) {
-                const code = buildMapCode(rack, bayNum, currentMapLevel, sub);
-                const hasStock = occupiedMapData[code] && occupiedMapData[code].length > 0;
-                const statusClass = hasStock ? 'busy' : 'free';
-                cells += `<div class="loc-slot-cell ${statusClass}" title="${code}" onclick="handleMapSlotClick('${code}')">${sub}</div>`;
+        function renderWarehouseMapCards() {
+            const gridContainer = document.getElementById("warehouseMapCardsGrid");
+            if (!gridContainer) return;
+
+            const levelFilter = document.getElementById("mapLevelFilter").value;
+            const statusFilter = document.getElementById("mapStatusFilter").value;
+            const cfg = RACK_CONFIG[activeMapRack] || { count: 8, slotsPerLevel: 2 };
+            const levels = (levelFilter === "ALL") ? [3, 2, 1] : [parseInt(levelFilter, 10)];
+
+            let html = "";
+            for (let bay = 1; bay <= cfg.count; bay++) {
+                let slotsHtml = "";
+                for (const lv of levels) {
+                    for (let sub = 1; sub <= cfg.slotsPerLevel; sub++) {
+                        const code = buildLocationCode(activeMapRack, bay, lv, sub);
+                        const occList = occupiedMapData[code] || [];
+                        const isBusy = occList.length > 0;
+
+                        if (statusFilter === "FREE" && isBusy) continue;
+                        if (statusFilter === "BUSY" && !isBusy) continue;
+
+                        if (isBusy) {
+                            const first = occList[0];
+                            slotsHtml += `
+                                <button type="button" class="map-slot-btn slot-busy" onclick="showMapSlotDetail('${code}')">
+                                    📍 ${code}
+                                    <span class="map-slot-sub">มีของ: ${first.balance} ${first.unit} (${first.lot_serial})</span>
+                                </button>
+                            `;
+                        } else {
+                            slotsHtml += `
+                                <button type="button" class="map-slot-btn slot-free" onclick="pickFreeMapSlot('${code}')">
+                                    ✓ ${code}
+                                    <span class="map-slot-sub">ว่าง — กดเลือกรับเข้า</span>
+                                </button>
+                            `;
+                        }
+                    }
+                }
+
+                if (slotsHtml) {
+                    const bayLabel = (activeMapRack === 'F') ? `${activeMapRack}${bay}` : `${activeMapRack}${String(bay).padStart(2, "0")}`;
+                    html += `
+                        <div class="map-bay-card">
+                            <div class="map-bay-title">ช่องแร็ก ${bayLabel}</div>
+                            <div class="map-slot-grid">${slotsHtml}</div>
+                        </div>
+                    `;
+                }
             }
 
-            return `
-                <div class="bay-unit">
-                    <div class="bay-label">${bayLabel}</div>
-                    <div class="cell-sub-slots">${cells}</div>
-                </div>
-            `;
+            gridContainer.innerHTML = html || `<div class="map-bay-card" style="text-align:center;color:#64748b;">ไม่พบช่องตามเงื่อนไขที่เลือก</div>`;
         }
 
-        function renderFullWarehouseVisualMap() {
-            const rackA = document.getElementById('rackA_row');
-            const rackB = document.getElementById('rackB_col');
-            const rackC = document.getElementById('rackC_row');
-            const rackD = document.getElementById('rackD_row');
-            const rackE = document.getElementById('rackE_row');
-            const rackF = document.getElementById('rackF_col');
-            if (!rackA || !rackB || !rackC || !rackD || !rackE || !rackF) return;
-
-            let aHtml = '';
-            for (let i = 1; i <= 16; i++) aHtml += renderMapBayHTML('A', i);
-            rackA.innerHTML = aHtml;
-
-            let bHtml = '';
-            for (let i = 8; i >= 1; i--) bHtml += renderMapBayHTML('B', i);
-            rackB.innerHTML = bHtml;
-
-            let cHtml = '';
-            for (let i = 1; i <= 16; i++) cHtml += renderMapBayHTML('C', i);
-            rackC.innerHTML = cHtml;
-
-            let dHtml = '';
-            for (let i = 1; i <= 16; i++) dHtml += renderMapBayHTML('D', i);
-            rackD.innerHTML = dHtml;
-
-            let eHtml = '';
-            for (let i = 1; i <= 12; i++) eHtml += renderMapBayHTML('E', i);
-            rackE.innerHTML = eHtml;
-
-            let fHtml = '';
-            for (let i = 1; i <= 8; i++) fHtml += renderMapBayHTML('F', i);
-            rackF.innerHTML = fHtml;
-        }
-
-        function handleMapSlotClick(code) {
-            const popup = document.getElementById('slotDetailPopup');
-            const items = occupiedMapData[code] || [];
-
-            if (items.length > 0) {
-                const listHtml = items.map(it =>
-                    `• <b>${it.item_code}</b> (${it.product_name}) | Lot: <b>${it.lot_serial}</b> | คงเหลือ: <b>${it.balance} ${it.unit}</b>`
-                ).join('<br>');
-                popup.innerHTML = `
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span style="font-weight:800; color:#1e40af;">📍 พิกัด: ${code} (สถานะ: มีสินค้า)</span>
-                        <button type="button" onclick="this.parentElement.parentElement.style.display='none'" style="border:none;background:none;cursor:pointer;font-weight:bold;">✕ ปิด</button>
-                    </div>
-                    <div style="margin-top:6px; font-size:17px;">${listHtml}</div>
-                `;
-                popup.style.display = 'block';
-            } else {
-                popup.innerHTML = `
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-                        <span style="font-weight:800; color:#166534;">✅ พิกัด: ${code} (สถานะ: ว่าง)</span>
-                        <button type="button" onclick="useMapLocationForInbound('${code}')" style="background:#16a34a;color:#fff;border:none;padding:6px 14px;border-radius:8px;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer;">เลือกพิกัดนี้ไปรับเข้า</button>
-                    </div>
-                `;
-                popup.style.display = 'block';
-            }
-        }
-
-        function useMapLocationForInbound(code) {
+        function pickFreeMapSlot(code) {
             activeInboundLocation = code;
             document.getElementById('formLocationInput').value = code;
             const locText = document.getElementById('inboundLocationText');
@@ -1614,6 +1607,33 @@
             if (locBanner) locBanner.className = 'location-box has-location';
             selectModeTab('Inbound');
             checkLocationStock(code);
+        }
+
+        function showMapSlotDetail(code) {
+            const popup = document.getElementById('slotDetailPopup');
+            const items = occupiedMapData[code] || [];
+
+            if (items.length > 0) {
+                const listHtml = items.map(it =>
+                    `• <b>${it.item_code}</b> (${it.product_name}) | Lot: <b>${it.lot_serial}</b> | คงเหลือ: <b style="color:#15803d;">${it.balance} ${it.unit}</b>`
+                ).join('<br>');
+                popup.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-weight:800; color:#1e40af;">📍 พิกัด: ${code} (สถานะ: มีสินค้าจัดเก็บอยู่)</span>
+                        <button type="button" onclick="this.parentElement.parentElement.style.display='none'" style="border:none;background:none;cursor:pointer;font-weight:bold;font-size:18px;">✕ ปิด</button>
+                    </div>
+                    <div style="margin-top:6px; font-size:17px;">${listHtml}</div>
+                `;
+                popup.style.display = 'block';
+            } else {
+                popup.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <span style="font-weight:800; color:#166534;">✅ พิกัด: ${code} (สถานะ: ว่างพร้อมใช้งาน)</span>
+                        <button type="button" onclick="pickFreeMapSlot('${code}')" style="background:#16a34a;color:#fff;border:none;padding:6px 14px;border-radius:8px;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer;">เลือกพิกัดนี้ไปรับเข้า</button>
+                    </div>
+                `;
+                popup.style.display = 'block';
+            }
         }
 
         function fmtNum(n) {
@@ -2458,7 +2478,8 @@
                 if (mainFormPanel) mainFormPanel.style.display = "none";
                 if (mapSection) {
                     mapSection.style.display = "block";
-                    renderFullWarehouseVisualMap();
+                    renderOverlayPins();
+                    renderWarehouseMapCards();
                 }
                 itemFieldsGroup.style.display = "none";
                 setItemFieldsRequired(false);
