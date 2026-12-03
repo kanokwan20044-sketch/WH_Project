@@ -617,13 +617,127 @@
             font-size: 19px;
         }
 
-        .dashboard-section, .search-section, .qr-label-section {
+        .dashboard-section, .search-section, .qr-label-section, .wh-map-section {
             background: var(--bg-soft);
             border: 1px solid var(--border-color);
             border-radius: 14px;
             padding: 16px;
             display: none;
             margin-bottom: 14px;
+        }
+
+        .rack-tab-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .rack-tab-btn {
+            border: 1px solid var(--border-strong);
+            background: #ffffff;
+            color: #1e3a8a;
+            border-radius: 10px;
+            padding: 8px 15px;
+            font-family: inherit;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .rack-tab-btn.active {
+            background: var(--brand-primary);
+            border-color: var(--brand-primary);
+            color: #ffffff;
+        }
+
+        .map-filter-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 14px;
+        }
+
+        .map-legend {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .map-bay-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+        }
+
+        .map-bay-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #1e3a8a;
+            margin-bottom: 8px;
+        }
+
+        .map-slot-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 8px;
+        }
+
+        .map-slot-btn {
+            border-radius: 10px;
+            padding: 9px 10px;
+            font-family: inherit;
+            font-size: 17px;
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+            border: 1.5px solid transparent;
+            transition: transform 0.1s ease;
+        }
+
+        .map-slot-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .map-slot-btn.slot-free {
+            background: #ecfdf5;
+            border-color: #6ee7b7;
+            color: #065f46;
+        }
+
+        .map-slot-btn.slot-busy {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1e3a8a;
+        }
+
+        .map-slot-sub {
+            display: block;
+            font-size: 15px;
+            font-weight: 600;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .map-detail-box {
+            background: #ffffff;
+            border: 2px solid var(--border-strong);
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 10px;
+            display: none;
         }
 
         .dashboard-header-row {
@@ -832,7 +946,8 @@
                 <button type="button" class="menu-tile-btn" data-mode="Outbound" onclick="selectModeTab('Outbound')">📤 เบิกออก (Outbound)</button>
                 <button type="button" class="menu-tile-btn" data-mode="Cycle Count" onclick="selectModeTab('Cycle Count')">📋 ตรวจนับ / ค้นหาประวัติ</button>
                 <button type="button" class="menu-tile-btn" data-mode="Dashboard" onclick="selectModeTab('Dashboard')">📊 สรุปสต็อก / แดชบอร์ด</button>
-                <button type="button" class="menu-tile-btn wide-tile" data-mode="Create QR Label" onclick="selectModeTab('Create QR Label')">🏷️ สร้าง &amp; ปริ้นป้าย QR Code แปะสินค้า</button>
+                <button type="button" class="menu-tile-btn" data-mode="Warehouse Map" onclick="selectModeTab('Warehouse Map')">🗺️ ผังคลัง (เช็กช่องว่าง)</button>
+                <button type="button" class="menu-tile-btn" data-mode="Create QR Label" onclick="selectModeTab('Create QR Label')">🏷️ สร้าง &amp; ปริ้นป้าย QR</button>
             </div>
 
             {% if success %}
@@ -840,6 +955,46 @@
                     ✅ บันทึกข้อมูลเข้าสู่ระบบ Google Sheets เรียบร้อยแล้ว!
                 </div>
             {% endif %}
+
+            <!-- ผังคลังสินค้า W01 (อิงผังแร็ก A-F และสถานะคงเหลือจาก DATA_WH) -->
+            <div class="wh-map-section" id="warehouseMapSection">
+                <div class="dashboard-header-row">
+                    <h3 style="margin: 0; color: #1e3a8a; font-size: 21px;">🗺️ ผังตำแหน่งจัดเก็บคลังสินค้า (W01) — เช็กช่องว่างและมีของ</h3>
+                </div>
+
+                <div class="rack-tab-row" id="rackTabs">
+                    <button type="button" class="rack-tab-btn active" data-rack="A" onclick="selectRackTab('A')">RACK A (A01–A16)</button>
+                    <button type="button" class="rack-tab-btn" data-rack="B" onclick="selectRackTab('B')">RACK B (B01–B08)</button>
+                    <button type="button" class="rack-tab-btn" data-rack="C" onclick="selectRackTab('C')">RACK C (C01–C16)</button>
+                    <button type="button" class="rack-tab-btn" data-rack="D" onclick="selectRackTab('D')">RACK D (D01–D16)</button>
+                    <button type="button" class="rack-tab-btn" data-rack="E" onclick="selectRackTab('E')">RACK E Packaging (E01–E12)</button>
+                    <button type="button" class="rack-tab-btn" data-rack="F" onclick="selectRackTab('F')">RACK F (F1–F8)</button>
+                </div>
+
+                <div class="map-filter-bar">
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <select id="mapLevelFilter" style="width: auto; padding: 7px 12px; font-size: 18px;" onchange="renderWarehouseMap()">
+                            <option value="ALL">ทุกชั้น (Level 1–3)</option>
+                            <option value="1">ชั้นที่ 1 (ล่าง)</option>
+                            <option value="2">ชั้นที่ 2 (กลาง)</option>
+                            <option value="3">ชั้นที่ 3 (บน)</option>
+                        </select>
+                        <select id="mapStatusFilter" style="width: auto; padding: 7px 12px; font-size: 18px;" onchange="renderWarehouseMap()">
+                            <option value="ALL">ทั้งหมด (ว่าง + มีของ)</option>
+                            <option value="FREE">เฉพาะช่องว่าง</option>
+                            <option value="BUSY">เฉพาะช่องที่มีของ</option>
+                        </select>
+                    </div>
+                    <div class="map-legend">
+                        <span style="color: #065f46;">■ ว่าง (กดเลือกใช้รับเข้า)</span>
+                        <span style="color: #1e3a8a;">■ มีของ (กดดูรายละเอียด)</span>
+                    </div>
+                </div>
+
+                <div id="warehouseMapGrid"></div>
+
+                <div class="map-detail-box" id="mapSlotDetailBox"></div>
+            </div>
 
             <!-- 1. แดชบอร์ด: เน้นดูภาพรวมสต็อกคงเหลือปัจจุบัน (Snapshot) -->
             <div class="dashboard-section" id="dashboardSection">
@@ -1076,6 +1231,7 @@
                             <option value="Outbound">Outbound (เบิกจ่ายสินค้า)</option>
                             <option value="Cycle Count">Cycle Count (ตรวจนับสต็อก)</option>
                             <option value="Dashboard">Dashboard (แดชบอร์ดสรุปสต็อก)</option>
+                            <option value="Warehouse Map">Warehouse Map (ผังคลังสินค้า)</option>
                             <option value="Create QR Label">Create QR Label (สร้าง &amp; ปริ้น QR Code แปะสินค้า)</option>
                         </select>
                     </div>
@@ -1109,14 +1265,15 @@
                                 <input type="text" id="qrPalletNo" placeholder="เลขพาเลท..." oninput="updateQRLabelPreview()">
                             </div>
                             <div class="form-group" style="margin-bottom: 10px;">
-                                <label>Quantity &amp; Unit (เลือก Pack หรือ Cartons หรือกรอกเอง):</label>
+                                <label>Quantity &amp; Unit (เลือก Pack / Cartons / pcs หรือกรอกเอง):</label>
                                 <div style="display: flex; gap: 6px;">
                                     <input type="number" id="qrQty" placeholder="กรอกจำนวน..." min="1" oninput="updateQRLabelPreview()">
-                                    <input type="text" id="qrUnit" placeholder="Pack / Cartons" oninput="updateQRLabelPreview()">
+                                    <input type="text" id="qrUnit" placeholder="Pack / Cartons / pcs" oninput="updateQRLabelPreview()">
                                 </div>
                                 <div class="unit-preset-row">
                                     <button type="button" class="unit-preset-btn" data-qr-unit="Pack" onclick="setQRUnitPreset('Pack')">Pack</button>
                                     <button type="button" class="unit-preset-btn" data-qr-unit="Cartons" onclick="setQRUnitPreset('Cartons')">Cartons</button>
+                                    <button type="button" class="unit-preset-btn" data-qr-unit="pcs" onclick="setQRUnitPreset('pcs')">pcs</button>
                                 </div>
                             </div>
                         </div>
@@ -1184,10 +1341,11 @@
 
                         <div class="form-group">
                             <label>หน่วย (Unit):</label>
-                            <input type="text" name="unit" id="unitInput" placeholder="หน่วยสินค้า (Pack / Cartons)..." oninput="syncUnitPresetButtons(); updateSelectedItemBalanceCard()">
+                            <input type="text" name="unit" id="unitInput" placeholder="หน่วยสินค้า (Pack / Cartons / pcs)..." oninput="syncUnitPresetButtons(); updateSelectedItemBalanceCard()">
                             <div class="unit-preset-row">
                                 <button type="button" class="unit-preset-btn" data-unit="Pack" onclick="setUnitPreset('Pack')">Pack</button>
                                 <button type="button" class="unit-preset-btn" data-unit="Cartons" onclick="setUnitPreset('Cartons')">Cartons</button>
+                                <button type="button" class="unit-preset-btn" data-unit="pcs" onclick="setUnitPreset('pcs')">pcs</button>
                             </div>
                         </div>
                     </div>
@@ -1202,6 +1360,7 @@
         const initialInboundLocation = "{{ location|e }}";
         const searchResultsData = {{ search_results|tojson|safe }};
         const dashboardItemsData = {{ dashboard_items|tojson|safe }};
+        const occupiedMapData = {{ occupied_location_details|tojson|safe }};
         const logoUrl = window.location.origin + "/static/logo.png";
         let isLocationLockedByStock = false;
         let isSearchingOutbound = false;
@@ -1212,6 +1371,105 @@
         let qrAutoTimer = null;
         let lastFetchedInboundCode = "";
         let lastFetchedQRCode = "";
+        let activeMapRack = "A";
+
+        const RACK_CONFIG = {
+            "A": { count: 16, prefix2: "0", slotsPerLevel: 2 },
+            "B": { count: 8, prefix2: "0", slotsPerLevel: 2 },
+            "C": { count: 16, prefix2: "0", slotsPerLevel: 2 },
+            "D": { count: 16, prefix2: "0", slotsPerLevel: 2 },
+            "E": { count: 12, prefix2: "0", slotsPerLevel: 2 },
+            "F": { count: 8, prefix2: "", slotsPerLevel: 2 }
+        };
+
+        function buildLocationCode(rack, bayIdx, level, subSlot) {
+            const cfg = RACK_CONFIG[rack] || { prefix2: "0" };
+            const bayStr = cfg.prefix2 === "0" ? String(bayIdx).padStart(2, "0") : String(bayIdx);
+            return `W01${rack}${bayStr}${level}${subSlot}`;
+        }
+
+        function selectRackTab(rack) {
+            activeMapRack = rack;
+            document.querySelectorAll(".rack-tab-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.getAttribute("data-rack") === rack);
+            });
+            document.getElementById("mapSlotDetailBox").style.display = "none";
+            renderWarehouseMap();
+        }
+
+        function renderWarehouseMap() {
+            const gridContainer = document.getElementById("warehouseMapGrid");
+            if (!gridContainer) return;
+
+            const levelFilter = document.getElementById("mapLevelFilter").value;
+            const statusFilter = document.getElementById("mapStatusFilter").value;
+            const cfg = RACK_CONFIG[activeMapRack] || { count: 8, slotsPerLevel: 2 };
+            const levels = levelFilter === "ALL" ? [3, 2, 1] : [parseInt(levelFilter, 10)];
+
+            let html = "";
+            for (let bay = 1; bay <= cfg.count; bay++) {
+                let slotsHtml = "";
+                for (const lv of levels) {
+                    for (let sub = 1; sub <= cfg.slotsPerLevel; sub++) {
+                        const code = buildLocationCode(activeMapRack, bay, lv, sub);
+                        const occList = occupiedMapData[code] || [];
+                        const isBusy = occList.length > 0;
+
+                        if (statusFilter === "FREE" && isBusy) continue;
+                        if (statusFilter === "BUSY" && !isBusy) continue;
+
+                        if (isBusy) {
+                            const first = occList[0];
+                            slotsHtml += `
+                                <button type="button" class="map-slot-btn slot-busy" onclick="showMapSlotDetail('${code}')">
+                                    📍 ${code}
+                                    <span class="map-slot-sub">มีของ: ${first.balance} ${first.unit} (${first.lot_serial})</span>
+                                </button>
+                            `;
+                        } else {
+                            slotsHtml += `
+                                <button type="button" class="map-slot-btn slot-free" onclick="pickFreeMapSlot('${code}')">
+                                    ✓ ${code}
+                                    <span class="map-slot-sub">ว่าง — กดเลือกรับเข้า</span>
+                                </button>
+                            `;
+                        }
+                    }
+                }
+
+                if (slotsHtml) {
+                    const bayLabel = cfg.prefix2 === "0" ? `${activeMapRack}${String(bay).padStart(2, "0")}` : `${activeMapRack}${bay}`;
+                    html += `
+                        <div class="map-bay-card">
+                            <div class="map-bay-title">ช่องแร็ก ${bayLabel}</div>
+                            <div class="map-slot-grid">${slotsHtml}</div>
+                        </div>
+                    `;
+                }
+            }
+
+            gridContainer.innerHTML = html || `<div class="map-bay-card" style="text-align:center;color:#64748b;">ไม่พบช่องตามเงื่อนไขที่เลือก</div>`;
+        }
+
+        function pickFreeMapSlot(code) {
+            window.location.href = "/?location=" + encodeURIComponent(code);
+        }
+
+        function showMapSlotDetail(code) {
+            const box = document.getElementById("mapSlotDetailBox");
+            const items = occupiedMapData[code] || [];
+            if (!items.length) return;
+
+            const rows = items.map(it =>
+                `<li><b>${it.item_code}</b> — ${it.product_name} | Lot: <b style="color:#b45309;">${it.lot_serial}</b> | คงเหลือ: <b style="color:#15803d;">${it.balance} ${it.unit}</b></li>`
+            ).join("");
+
+            box.innerHTML = `
+                <div style="font-weight:800;color:#1e3a8a;margin-bottom:6px;">📍 รายละเอียดพิกัด ${code} (สถานะ: มีสินค้าคงเหลือ)</div>
+                <ul style="margin:0;padding-left:18px;font-size:18px;">${rows}</ul>
+            `;
+            box.style.display = "block";
+        }
 
         function fmtNum(n) {
             return Number.isInteger(n) ? n.toLocaleString() : Number(n.toFixed(2)).toLocaleString();
@@ -1985,6 +2243,7 @@
 
             const searchSection = document.getElementById("searchSection");
             const dashboardSection = document.getElementById("dashboardSection");
+            const mapSection = document.getElementById("warehouseMapSection");
             const qrLabelSection = document.getElementById("qrLabelSection");
             const selectedItemBox = document.getElementById("selectedItemBalanceBox");
             const inboundContainer = document.getElementById("inboundLocationContainer");
@@ -2002,6 +2261,7 @@
 
             searchSection.style.display = "none";
             if (dashboardSection) dashboardSection.style.display = "none";
+            if (mapSection) mapSection.style.display = "none";
             qrLabelSection.style.display = "none";
             if (selectedItemBox) selectedItemBox.style.display = "none";
             inboundContainer.style.display = "none";
@@ -2047,6 +2307,14 @@
             } else if (statusSelect === "Dashboard") {
                 if (mainFormPanel) mainFormPanel.style.display = "none";
                 if (dashboardSection) dashboardSection.style.display = "block";
+                itemFieldsGroup.style.display = "none";
+                setItemFieldsRequired(false);
+            } else if (statusSelect === "Warehouse Map") {
+                if (mainFormPanel) mainFormPanel.style.display = "none";
+                if (mapSection) {
+                    mapSection.style.display = "block";
+                    renderWarehouseMap();
+                }
                 itemFieldsGroup.style.display = "none";
                 setItemFieldsRequired(false);
             } else if (statusSelect === "Create QR Label") {

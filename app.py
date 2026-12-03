@@ -49,6 +49,8 @@ def norm_unit(val):
         return 'cartons'
     if u in ('pack', 'packs'):
         return 'pack'
+    if u in ('pc', 'pcs', 'piece', 'pieces'):
+        return 'pcs'
     return u
 
 
@@ -60,6 +62,8 @@ def display_unit(val, fallback='Pack'):
         return 'Cartons'
     if raw.lower() in ('pack', 'packs'):
         return 'Pack'
+    if raw.lower() in ('pc', 'pcs', 'piece', 'pieces'):
+        return 'pcs'
     return raw
 
 
@@ -179,6 +183,7 @@ def index():
     dashboard_items = []
     location_summary = []
     recent_movements = []
+    occupied_location_details = {}
 
     try:
         sheet = get_google_sheet('DATA_WH')
@@ -270,14 +275,18 @@ def index():
         for l_info in loc_stock_map.values():
             if l_info['balance'] > 0:
                 occupied_locs.add(l_info['location'])
-                location_summary.append({
+                bal_fmt = format_qty(l_info['balance'])
+                loc_entry = {
                     'location': l_info['location'],
                     'item_code': l_info['item_code'],
                     'product_name': l_info['product_name'],
                     'lot_serial': l_info['lot_serial'],
-                    'balance': format_qty(l_info['balance']),
+                    'balance': bal_fmt,
                     'unit': l_info['unit']
-                })
+                }
+                location_summary.append(loc_entry)
+                loc_upper = l_info['location'].strip().upper()
+                occupied_location_details.setdefault(loc_upper, []).append(loc_entry)
 
         dashboard_stats = {
             'total_inbound': format_qty(sum_in),
@@ -339,7 +348,8 @@ def index():
         dashboard_stats=dashboard_stats,
         dashboard_items=dashboard_items,
         location_summary=location_summary,
-        recent_movements=recent_movements
+        recent_movements=recent_movements,
+        occupied_location_details=occupied_location_details
     )
 
 
