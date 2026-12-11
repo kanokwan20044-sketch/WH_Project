@@ -78,97 +78,154 @@ def product_lot_key(product_name, lot_serial):
     return (name_low, lot_low)
 
 
-# โครงสร้างคอลัมน์จริงของชีต DATA_WH:
-# A(0): Timestamp | B(1): Location | C(2): Status | D(3): Item Code | E(4): Product Name
-# F(5): Pallet No. | G(6): Lot Serial | H(7): Quantity | I(8): Unit | J(9): Balance | K(10): Balance Unit
+def detect_column_map(header_row):
+    """ตรวจจับตำแหน่งคอลัมน์จริงจากหัวตารางแถวที่ 1 ของชีต DATA_WH"""
+    col_map = {
+        'timestamp': 0,
+        'location': 1,
+        'status': 2,
+        'item_code': 3,
+        'product_name': 4,
+        'pallet_no': 5,
+        'lot_serial': 6,
+        'quantity': 7,
+        'unit': 8,
+        'balance': 9,
+        'balance_unit': 10
+    }
+    if not header_row:
+        return col_map
+
+    for idx, h in enumerate(header_row):
+        h_low = clean_txt(h).lower()
+        if 'time' in h_low or 'date' in h_low or 'วัน' in h_low:
+            col_map['timestamp'] = idx
+        elif 'loc' in h_low or 'พิกัด' in h_low:
+            col_map['location'] = idx
+        elif 'stat' in h_low or 'สถานะ' in h_low:
+            col_map['status'] = idx
+        elif 'code' in h_low or 'รหัส' in h_low:
+            col_map['item_code'] = idx
+        elif 'prod' in h_low or 'name' in h_low or 'ชื่อ' in h_low:
+            col_map['product_name'] = idx
+        elif 'pallet' in h_low or 'พาเลท' in h_low:
+            col_map['pallet_no'] = idx
+        elif 'lot' in h_low or 'serial' in h_low or 'ล็อต' in h_low:
+            col_map['lot_serial'] = idx
+        elif 'qty' in h_low or 'quant' in h_low or 'จำนวน' in h_low:
+            col_map['quantity'] = idx
+        elif h_low in ('unit', 'หน่วย') and idx <= 8:
+            col_map['unit'] = idx
+        elif 'bal' in h_low and 'unit' not in h_low:
+            col_map['balance'] = idx
+        elif ('bal' in h_low and 'unit' in h_low) or (h_low in ('unit', 'หน่วย') and idx >= 9):
+            col_map['balance_unit'] = idx
+
+    return col_map
+
+
+def col_letter(idx):
+    return chr(ord('A') + idx)
+
+
+def get_cell(row, idx):
+    return clean_txt(row[idx]) if 0 <= idx < len(row) else ''
+
 
 def compute_enriched_rows(all_rows):
     if not all_rows or len(all_rows) <= 1:
         return []
 
+    cmap = detect_column_map(all_rows[0])
     running_balance = {}
     enriched_rows = []
 
     for row in all_rows[1:]:
-        if len(row) >= 9:
-            row_time = clean_txt(row[0])
-            row_location = clean_txt(row[1]) or '-'
-            status = clean_txt(row[2])
-            item_code = clean_txt(row[3])
-            product_name = clean_txt(row[4])
-            pallet_no = clean_txt(row[5]) or '-'
-            lot_serial = clean_txt(row[6])
-            qty = clean_txt(row[7])
-            raw_unit = clean_txt(row[8])
+        row_time = get_cell(row, cmap['timestamp'])
+        row_location = get_cell(row, cmap['location']) or '-'
+        status = get_cell(row, cmap['status'])
+        item_code = get_cell(row, cmap['item_code'])
+        product_name = get_cell(row, cmap['product_name'])
+        pallet_no = get_cell(row, cmap['pallet_no']) or '-'
+        lot_serial = get_cell(row, cmap['lot_serial'])
+        qty = get_cell(row, cmap['quantity'])
+        raw_unit = get_cell(row, cmap['unit'])
 
-            st_low = status.lower()
-            u_disp = display_unit(raw_unit, 'Pack')
-            qty_num = parse_qty(qty)
-            key = product_lot_key(product_name, lot_serial)
+        if not status and not item_code and not product_name:
+            continue
 
-            if st_low == 'inbound':
-                running_balance[key] = running_balance.get(key, 0.0) + qty_num
-            elif st_low == 'outbound':
-                running_balance[key] = running_balance.get(key, 0.0) - qty_num
+        st_low = status.lower()
+        u_disp = display_unit(raw_unit, 'Pack')
+        qty_num = parse_qty(qty)
+        key = product_lot_key(product_name, lot_serial)
 
-            bal_val = format_qty(running_balance.get(key, 0.0))
-            bal_str = str(bal_val)
+        if st_low == 'inbound':
+            running_balance[key] = running_balance.get(key, 0.0) + qty_num
+        elif st_low == 'outbound':
+            running_balance[key] = running_balance.get(key, 0.0) - qty_num
 
-            enriched_rows.append({
-                'timestamp': row_time,
-                'location': row_location,
-                'status': status,
-                'item_code': item_code,
-                'product_name': product_name,
-                'pallet_no': pallet_no,
-                'lot_serial': lot_serial,
-                'quantity': qty,
-                'unit': u_disp,
-                'balance': bal_str,
-                'balance_val': bal_val,
-                'balance_unit': u_disp
-            })
+        bal_val = format_qty(running_balance.get(key, 0.0))
+        bal_str = str(bal_val)
+
+        enriched_rows.append({
+            'timestamp': row_time,
+            'location': row_location,
+            'status': status,
+            'item_code': item_code,
+            'product_name': product_name,
+            'pallet_no': pallet_no,
+            'lot_serial': lot_serial,
+            'quantity': qty,
+            'unit': u_disp,
+            'balance': bal_str,
+            'balance_val': bal_val,
+            'balance_unit': u_disp
+        })
 
     return enriched_rows
 
 
 def sync_all_balances_in_sheet(sheet, all_rows=None, normalize_existing_units=True):
-    """เขียนยอดคงเหลือสะสมรายบรรทัดลงคอลัมน์ J (Balance) และ K (Unit) บน Google Sheets"""
     if all_rows is None:
         all_rows = sheet.get_all_values()
 
     if not all_rows or len(all_rows) <= 1:
         return []
 
+    cmap = detect_column_map(all_rows[0])
+    u_col = col_letter(cmap['unit'])
+    b_col = col_letter(cmap['balance'])
+    bu_col = col_letter(cmap['balance_unit'])
+
     enriched_rows = compute_enriched_rows(all_rows)
-    jk_updates = []
+    bal_updates = []
     unit_col_updates = []
 
     for idx, item in enumerate(enriched_rows, start=2):
         row = all_rows[idx - 1]
-        raw_unit = clean_txt(row[8]) if len(row) >= 9 else ''
+        raw_unit = get_cell(row, cmap['unit'])
         u_disp = item['balance_unit']
         bal_val = item['balance_val']
         bal_str = item['balance']
 
         if normalize_existing_units and raw_unit and raw_unit != u_disp:
             unit_col_updates.append({
-                'range': f'I{idx}',
+                'range': f'{u_col}{idx}',
                 'values': [[u_disp]]
             })
 
-        current_j = clean_txt(row[9]) if len(row) >= 10 else ''
-        current_k = clean_txt(row[10]) if len(row) >= 11 else ''
-        if current_j != bal_str or current_k != u_disp:
-            jk_updates.append({
-                'range': f'J{idx}:K{idx}',
+        current_bal = get_cell(row, cmap['balance'])
+        current_bu = get_cell(row, cmap['balance_unit'])
+        if current_bal != bal_str or current_bu != u_disp:
+            bal_updates.append({
+                'range': f'{b_col}{idx}:{bu_col}{idx}',
                 'values': [[bal_val, u_disp]]
             })
 
     if unit_col_updates:
         sheet.batch_update(unit_col_updates, value_input_option='USER_ENTERED')
-    if jk_updates:
-        sheet.batch_update(jk_updates, value_input_option='USER_ENTERED')
+    if bal_updates:
+        sheet.batch_update(bal_updates, value_input_option='USER_ENTERED')
 
     return enriched_rows
 
@@ -362,11 +419,11 @@ def next_pallet_no():
     try:
         sheet = get_google_sheet('DATA_WH')
         all_rows = sheet.get_all_values()
-        pattern = re.compile(rf'^PLT-{today_str}-(\d+)$', re.IGNORECASE)
-
-        for row in all_rows[1:]:
-            if len(row) >= 6:
-                p_val = clean_txt(row[5])
+        if all_rows:
+            cmap = detect_column_map(all_rows[0])
+            pattern = re.compile(rf'^PLT-{today_str}-(\d+)$', re.IGNORECASE)
+            for row in all_rows[1:]:
+                p_val = get_cell(row, cmap['pallet_no'])
                 m = pattern.match(p_val)
                 if m:
                     seq = int(m.group(1))
@@ -418,37 +475,40 @@ def check_location_stock():
     try:
         sheet = get_google_sheet('DATA_WH')
         all_rows = sheet.get_all_values()
+        if not all_rows:
+            return jsonify({'success': True, 'location': loc, 'has_stock': False, 'items': []})
 
+        cmap = detect_column_map(all_rows[0])
         stock_map = {}
+
         for row in all_rows[1:]:
-            if len(row) >= 9:
-                row_loc = clean_txt(row[1])
-                if row_loc.lower() != loc.lower():
-                    continue
+            row_loc = get_cell(row, cmap['location'])
+            if row_loc.lower() != loc.lower():
+                continue
 
-                status = clean_txt(row[2]).lower()
-                item_code = clean_txt(row[3])
-                product_name = clean_txt(row[4])
-                pallet_no = clean_txt(row[5]) or '-'
-                lot_serial = clean_txt(row[6])
-                qty = parse_qty(row[7])
-                unit = display_unit(row[8], 'Pack')
+            status = get_cell(row, cmap['status']).lower()
+            item_code = get_cell(row, cmap['item_code'])
+            product_name = get_cell(row, cmap['product_name'])
+            pallet_no = get_cell(row, cmap['pallet_no']) or '-'
+            lot_serial = get_cell(row, cmap['lot_serial'])
+            qty = parse_qty(get_cell(row, cmap['quantity']))
+            unit = display_unit(get_cell(row, cmap['unit']), 'Pack')
 
-                key = (item_code.lower(), product_name.lower(), lot_serial.lower(), pallet_no.lower(), norm_unit(unit))
-                if key not in stock_map:
-                    stock_map[key] = {
-                        'item_code': item_code,
-                        'product_name': product_name,
-                        'lot_serial': lot_serial,
-                        'pallet_no': pallet_no,
-                        'unit': unit,
-                        'balance': 0.0
-                    }
+            key = (item_code.lower(), product_name.lower(), lot_serial.lower(), pallet_no.lower(), norm_unit(unit))
+            if key not in stock_map:
+                stock_map[key] = {
+                    'item_code': item_code,
+                    'product_name': product_name,
+                    'lot_serial': lot_serial,
+                    'pallet_no': pallet_no,
+                    'unit': unit,
+                    'balance': 0.0
+                }
 
-                if status == 'inbound':
-                    stock_map[key]['balance'] += qty
-                elif status == 'outbound':
-                    stock_map[key]['balance'] -= qty
+            if status == 'inbound':
+                stock_map[key]['balance'] += qty
+            elif status == 'outbound':
+                stock_map[key]['balance'] -= qty
 
         active_items = [
             {
@@ -528,6 +588,7 @@ def search_outbound():
 
         data_sheet = get_google_sheet('DATA_WH')
         data_rows = data_sheet.get_all_values()
+        cmap = detect_column_map(data_rows[0]) if data_rows else detect_column_map([])
 
         stock_by_loc = {}
         ordered_keys = []
@@ -535,36 +596,37 @@ def search_outbound():
         q_low = code.lower()
 
         for row in data_rows[1:]:
-            if len(row) >= 9:
-                r_code = clean_txt(row[3])
-                r_pallet = clean_txt(row[5]) or '-'
-                # รองรับค้นหาได้ทั้งจาก Item Code (คอลัมน์ D) และ Pallet No. (คอลัมน์ F)
-                if r_code.lower() == q_low or (r_pallet != '-' and r_pallet.lower() == q_low):
-                    has_any_data_row = True
-                    row_loc = clean_txt(row[1]) or 'ไม่ระบุพิกัด'
-                    status = clean_txt(row[2]).lower()
-                    prod_name = clean_txt(row[4]) or master_name or 'ไม่ระบุชื่อสินค้า'
-                    lot_serial = clean_txt(row[6]) or '-'
-                    qty = parse_qty(row[7])
-                    row_unit_disp = display_unit(row[8], master_unit)
+            r_code = get_cell(row, cmap['item_code'])
+            r_pallet = get_cell(row, cmap['pallet_no']) or '-'
+            if not r_code:
+                continue
 
-                    key = (r_code.lower(), lot_serial.lower(), row_loc.lower(), r_pallet.lower(), norm_unit(row_unit_disp))
-                    if key not in stock_by_loc:
-                        stock_by_loc[key] = {
-                            'item_code': r_code,
-                            'product_name': prod_name,
-                            'lot_serial': lot_serial,
-                            'location': row_loc,
-                            'pallet_no': r_pallet,
-                            'unit': row_unit_disp,
-                            'balance': 0.0
-                        }
-                        ordered_keys.append(key)
+            if r_code.lower() == q_low or (r_pallet != '-' and r_pallet.lower() == q_low):
+                has_any_data_row = True
+                row_loc = get_cell(row, cmap['location']) or 'ไม่ระบุพิกัด'
+                status = get_cell(row, cmap['status']).lower()
+                prod_name = get_cell(row, cmap['product_name']) or master_name or 'ไม่ระบุชื่อสินค้า'
+                lot_serial = get_cell(row, cmap['lot_serial']) or '-'
+                qty = parse_qty(get_cell(row, cmap['quantity']))
+                row_unit_disp = display_unit(get_cell(row, cmap['unit']), master_unit)
 
-                    if status == 'inbound':
-                        stock_by_loc[key]['balance'] += qty
-                    elif status == 'outbound':
-                        stock_by_loc[key]['balance'] -= qty
+                key = (r_code.lower(), lot_serial.lower(), row_loc.lower(), r_pallet.lower(), norm_unit(row_unit_disp))
+                if key not in stock_by_loc:
+                    stock_by_loc[key] = {
+                        'item_code': r_code,
+                        'product_name': prod_name,
+                        'lot_serial': lot_serial,
+                        'location': row_loc,
+                        'pallet_no': r_pallet,
+                        'unit': row_unit_disp,
+                        'balance': 0.0
+                    }
+                    ordered_keys.append(key)
+
+                if status == 'inbound':
+                    stock_by_loc[key]['balance'] += qty
+                elif status == 'outbound':
+                    stock_by_loc[key]['balance'] -= qty
 
         options = [
             {
@@ -644,6 +706,7 @@ def submit():
 
         sheet = get_google_sheet('DATA_WH')
         all_rows = sheet.get_all_values()
+        cmap = detect_column_map(all_rows[0]) if all_rows else detect_column_map([])
 
         target_code = item_code.lower()
         target_lot = (lot_serial or '-').lower()
@@ -654,13 +717,13 @@ def submit():
         if status.lower() == 'outbound':
             avail_qty = 0.0
             for row in all_rows[1:]:
-                if len(row) >= 9 and clean_txt(row[3]).lower() == target_code:
-                    r_loc = (clean_txt(row[1]) or 'ไม่ระบุพิกัด').lower()
-                    r_st = clean_txt(row[2]).lower()
-                    r_pallet = (clean_txt(row[5]) or '-').lower()
-                    r_lot = (clean_txt(row[6]) or '-').lower()
-                    r_qty = parse_qty(row[7])
-                    r_unit = norm_unit(row[8])
+                if get_cell(row, cmap['item_code']).lower() == target_code:
+                    r_loc = (get_cell(row, cmap['location']) or 'ไม่ระบุพิกัด').lower()
+                    r_st = get_cell(row, cmap['status']).lower()
+                    r_pallet = (get_cell(row, cmap['pallet_no']) or '-').lower()
+                    r_lot = (get_cell(row, cmap['lot_serial']) or '-').lower()
+                    r_qty = parse_qty(get_cell(row, cmap['quantity']))
+                    r_unit = norm_unit(get_cell(row, cmap['unit']))
 
                     same_loc_lot_pallet = (r_loc == target_loc and r_lot == target_lot and r_pallet == target_pallet)
                     same_unit = (not target_unit or not r_unit or r_unit == target_unit)
@@ -676,16 +739,15 @@ def submit():
         lot_bal = 0.0
         target_key = product_lot_key(product_name, lot_serial)
         for row in all_rows[1:]:
-            if len(row) >= 9:
-                r_st = clean_txt(row[2]).lower()
-                r_key = product_lot_key(row[4], row[6])
-                r_qty = parse_qty(row[7])
+            r_st = get_cell(row, cmap['status']).lower()
+            r_key = product_lot_key(get_cell(row, cmap['product_name']), get_cell(row, cmap['lot_serial']))
+            r_qty = parse_qty(get_cell(row, cmap['quantity']))
 
-                if r_key == target_key:
-                    if r_st == 'inbound':
-                        lot_bal += r_qty
-                    elif r_st == 'outbound':
-                        lot_bal -= r_qty
+            if r_key == target_key:
+                if r_st == 'inbound':
+                    lot_bal += r_qty
+                elif r_st == 'outbound':
+                    lot_bal -= r_qty
 
         if status.lower() == 'inbound':
             lot_bal += req_qty
@@ -695,9 +757,19 @@ def submit():
         new_balance_val = format_qty(lot_bal)
         now = datetime.datetime.now(TH_TZ).strftime('%Y-%m-%d %H:%M:%S')
 
-        # บันทึกลงชีตตามลำดับคอลัมน์จริง A ถึง K:
-        # Timestamp, Location, Status, Item Code, Product Name, Pallet No., Lot Serial, Quantity, Unit, Balance, Balance Unit
-        new_row = [now, location, status, item_code, product_name, pallet_no, lot_serial, quantity, unit, new_balance_val, unit]
+        new_row = [''] * 11
+        new_row[cmap['timestamp']] = now
+        new_row[cmap['location']] = location
+        new_row[cmap['status']] = status
+        new_row[cmap['item_code']] = item_code
+        new_row[cmap['product_name']] = product_name
+        new_row[cmap['pallet_no']] = pallet_no
+        new_row[cmap['lot_serial']] = lot_serial
+        new_row[cmap['quantity']] = quantity
+        new_row[cmap['unit']] = unit
+        new_row[cmap['balance']] = new_balance_val
+        new_row[cmap['balance_unit']] = unit
+
         sheet.append_row(new_row, value_input_option='USER_ENTERED')
 
         all_rows.append([str(x) for x in new_row])
