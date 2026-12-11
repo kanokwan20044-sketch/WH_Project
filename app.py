@@ -73,14 +73,12 @@ def display_unit(val, fallback='Pack'):
 
 
 def product_lot_key(product_name, lot_serial):
-    """คีย์คำนวณยอดคงเหลือ: สินค้าเดียวกัน + Lot Serial ตรงกัน"""
     name_low = clean_txt(product_name).lower()
     lot_low = (clean_txt(lot_serial) or '-').lower()
     return (name_low, lot_low)
 
 
 def compute_enriched_rows(all_rows):
-    """คำนวณยอดคงเหลือสะสมรายบรรทัดจาก สินค้าเดียวกัน + Lot Serial ตรงกัน"""
     if not all_rows or len(all_rows) <= 1:
         return []
 
@@ -131,7 +129,6 @@ def compute_enriched_rows(all_rows):
 
 
 def sync_all_balances_in_sheet(sheet, all_rows=None, normalize_existing_units=True):
-    """เขียนยอดคงเหลือสะสมรายบรรทัดลงคอลัมน์ I (Balance) และ J (Unit) บน Google Sheets"""
     if all_rows is None:
         all_rows = sheet.get_all_values()
 
@@ -351,9 +348,13 @@ def index():
     )
 
 
+@app.route('/login', methods=['GET', 'POST'])
+def login_redirect():
+    return redirect(url_for('index'))
+
+
 @app.route('/next_pallet_no')
 def next_pallet_no():
-    """รันเลข Pallet No. อัตโนมัติรูปแบบ PLT-YYYYMMDD-001 โดยเช็กเลขล่าสุดจากชีต DATA_WH"""
     today_str = datetime.datetime.now(TH_TZ).strftime('%Y%m%d')
     prefix = f"PLT-{today_str}-"
     max_seq = 0
@@ -361,7 +362,7 @@ def next_pallet_no():
     try:
         sheet = get_google_sheet('DATA_WH')
         all_rows = sheet.get_all_values()
-        pattern = re.compile(rf'^PLT-{today_str}-(\d+)\$', re.IGNORECASE)
+        pattern = re.compile(rf'^PLT-{today_str}-(\d+)$', re.IGNORECASE)
 
         for row in all_rows[1:]:
             if len(row) >= 11:
