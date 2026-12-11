@@ -348,11 +348,6 @@ def index():
     )
 
 
-@app.route('/login', methods=['GET', 'POST'])
-def login_redirect():
-    return redirect(url_for('index'))
-
-
 @app.route('/next_pallet_no')
 def next_pallet_no():
     today_str = datetime.datetime.now(TH_TZ).strftime('%Y%m%d')
