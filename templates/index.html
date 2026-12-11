@@ -1132,7 +1132,7 @@
                     </div>
 
                     <div class="qr-label-section" id="qrLabelSection">
-                        <h3 style="margin-top: 0; color: var(--text-main); font-size: 21px;">🏷️ สร้างและปริ้นป้าย QR Code แปะบนสินค้า (ดึงจาก Google Sheets: Master_code)</h3>
+                        <h3 style="margin-top: 0; color: var(--text-main); font-size: 21px;">🏷️ สร้างและปริ้นป้าย QR Code แปะบนสินค้า (ขนาด A6 แนวนอน)</h3>
 
                         <div class="qr-grid-2">
                             <div class="form-group" style="margin-bottom: 10px;">
@@ -1188,7 +1188,7 @@
                             </div>
                         </div>
 
-                        <button type="button" class="btn-print-label" onclick="printLabelWindow()">🖨️ สั่งปริ้นป้าย QR Code พร้อมข้อมูลติดสินค้า</button>
+                        <button type="button" class="btn-print-label" onclick="printLabelWindow()">🖨️ สั่งปริ้นป้าย QR Code (ขนาด A6 แนวนอน)</button>
                     </div>
 
                     <div id="itemFieldsGroup">
@@ -1705,7 +1705,7 @@
 
         function printLabelWindow() {
             const p = getQRLabelPayload();
-            const win = window.open("", "_blank", "width=850,height=520");
+            const win = window.open("", "_blank", "width=760,height=560");
             if (!win) {
                 alert("เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป กรุณาอนุญาต Pop-up สำหรับเว็บนี้แล้วกดสั่งปริ้นอีกครั้งค่ะ");
                 return;
@@ -1718,37 +1718,135 @@
                 <html lang="th">
                 <head>
                     <meta charset="UTF-8">
-                    <title>พิมพ์ป้าย QR Code พาเลทสินค้า</title>
+                    <title>พิมพ์ป้าย QR Code พาเลทสินค้า (A6 แนวนอน)</title>
                     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
                     <style>
-                        body { font-family: 'TH Baijam', 'Bai Jamjuree', 'Sarabun', sans-serif; margin: 16px; color: #000; background: #fff; }
-                        .label-sheet { border: 3px solid #000; border-radius: 8px; padding: 20px; display: flex; gap: 24px; align-items: center; max-width: 760px; }
-                        #printQrBox { width: 220px; height: 220px; flex-shrink: 0; }
-                        #printQrBox img, #printQrBox canvas { width: 220px !important; height: 220px !important; display: block; }
-                        .info { font-size: 20px; line-height: 1.65; word-break: break-word; flex: 1; }
-                        .print-logo { max-height: 54px; width: auto; object-fit: contain; display: block; margin-bottom: 8px; }
-                        @page { margin: 8mm; }
+                        @page {
+                            size: A6 landscape;
+                            margin: 4mm;
+                        }
+                        * {
+                            box-sizing: border-box;
+                            margin: 0;
+                            padding: 0;
+                        }
+                        html, body {
+                            width: 139mm;
+                            height: 96mm;
+                            font-family: 'TH Baijam', 'Bai Jamjuree', 'Sarabun', sans-serif;
+                            color: #000;
+                            background: #fff;
+                            overflow: hidden;
+                        }
+                        .label-sheet {
+                            width: 100%;
+                            height: 100%;
+                            border: 2px solid #000;
+                            border-radius: 6px;
+                            padding: 4mm 5mm;
+                            display: flex;
+                            flex-direction: row;
+                            align-items: center;
+                            gap: 5mm;
+                            page-break-inside: avoid;
+                            break-inside: avoid;
+                        }
+                        .qr-left-col {
+                            display: flex;
+                            flex-direction: column;
+                            align-items: center;
+                            justify-content: center;
+                            flex-shrink: 0;
+                            width: 50mm;
+                        }
+                        #printQrBox {
+                            width: 48mm;
+                            height: 48mm;
+                        }
+                        #printQrBox img, #printQrBox canvas {
+                            width: 48mm !important;
+                            height: 48mm !important;
+                            display: block;
+                        }
+                        .qr-caption {
+                            margin-top: 2mm;
+                            font-size: 9pt;
+                            font-weight: 800;
+                            letter-spacing: 0.5px;
+                            border: 1px solid #000;
+                            padding: 0.8mm 3mm;
+                            border-radius: 4px;
+                        }
+                        .info-right-col {
+                            flex: 1;
+                            height: 100%;
+                            display: flex;
+                            flex-direction: column;
+                            justify-content: space-between;
+                            border-left: 1.5px solid #000;
+                            padding-left: 4.5mm;
+                            word-break: break-word;
+                        }
+                        .header-logo-row {
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            border-bottom: 1px solid #ccc;
+                            padding-bottom: 1.5mm;
+                            margin-bottom: 1.5mm;
+                        }
+                        .print-logo {
+                            max-height: 11mm;
+                            width: auto;
+                            object-fit: contain;
+                            display: block;
+                        }
+                        .info-body {
+                            font-size: 11pt;
+                            line-height: 1.38;
+                        }
+                        .info-row {
+                            margin-bottom: 1mm;
+                        }
+                        .ref-box {
+                            margin-top: 1.5mm;
+                            padding-top: 1.5mm;
+                            border-top: 1px dashed #666;
+                            font-size: 8pt;
+                            line-height: 1.25;
+                            color: #222;
+                            word-break: break-all;
+                        }
                     </style>
                 </head>
                 <body>
                     <div class="label-sheet">
-                        <div id="printQrBox"></div>
-                        <div class="info">
-                            <img src="${logoUrl}" alt="PERFECT EARTH Logo" class="print-logo" onerror="this.style.display='none';">
-                            <div><b>Item Code:</b> ${p.code}</div>
-                            <div><b>Description:</b> ${p.desc}</div>
-                            <div><b>Lot Serial:</b> ${p.lot}</div>
-                            <div><b>Pallet No.:</b> ${p.pallet}</div>
-                            <div><b>Qty / Unit:</b> ${p.qty !== "-" ? `${p.qty} ${p.unit}`.trim() : "-"}</div>
-                            <div><b>Reference:</b> ${p.refText}</div>
+                        <div class="qr-left-col">
+                            <div id="printQrBox"></div>
+                            <div class="qr-caption">PALLET TAG</div>
+                        </div>
+                        <div class="info-right-col">
+                            <div>
+                                <div class="header-logo-row">
+                                    <img src="${logoUrl}" alt="PERFECT EARTH Logo" class="print-logo" onerror="this.style.display='none';">
+                                </div>
+                                <div class="info-body">
+                                    <div class="info-row"><b>Item Code:</b> ${p.code}</div>
+                                    <div class="info-row"><b>Description:</b> ${p.desc}</div>
+                                    <div class="info-row"><b>Lot Serial:</b> ${p.lot}</div>
+                                    <div class="info-row"><b>Pallet No.:</b> ${p.pallet}</div>
+                                    <div class="info-row"><b>Qty / Unit:</b> ${p.qty !== "-" ? `${p.qty} ${p.unit}`.trim() : "-"}</div>
+                                </div>
+                            </div>
+                            <div class="ref-box"><b>Ref:</b> ${p.refText}</div>
                         </div>
                     </div>
                     <script>
                         window.onload = function() {
                             new QRCode(document.getElementById("printQrBox"), {
                                 text: ${JSON.stringify(payloadStr)},
-                                width: 220,
-                                height: 220,
+                                width: 240,
+                                height: 240,
                                 correctLevel: QRCode.CorrectLevel.M
                             });
                             setTimeout(function() {
