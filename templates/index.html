@@ -330,24 +330,6 @@
             color: var(--brand-primary);
         }
 
-        .btn-auto-pallet {
-            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-            color: #ffffff;
-            border: none;
-            border-radius: 10px;
-            padding: 0 14px;
-            font-family: inherit;
-            font-size: 17px;
-            font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .btn-auto-pallet:disabled {
-            opacity: 0.6;
-            cursor: wait;
-        }
-
         .auto-fill-hint {
             font-size: 16px;
             color: #047857;
@@ -923,7 +905,7 @@
 
                 <div class="dash-filter-row">
                     <label for="dashboardFilterInput">🔎 กรองด่วนในตารางคงเหลือ (รหัสสินค้า, ชื่อสินค้า, Lot, Pallet หรือพิกัด):</label>
-                    <input type="text" id="dashboardFilterInput" placeholder="พิมพ์คำค้นหา เช่น FG010009, 20261122, PLT-20261211-001 หรือ W01A0212..." oninput="filterDashboardTables()">
+                    <input type="text" id="dashboardFilterInput" placeholder="พิมพ์คำค้นหา เช่น FG010009, 20261122, เลขพาเลท หรือ W01A0212..." oninput="filterDashboardTables()">
                 </div>
 
                 <div class="dash-card">
@@ -1009,7 +991,7 @@
                 <form action="/" method="GET" style="margin-top: 10px;">
                     <div class="form-group" style="margin-bottom: 10px;">
                         <label>ระบุคำค้นหา (Item Code, ชื่อสินค้า, Pallet, Lot หรือพิกัดล็อก):</label>
-                        <input type="text" name="q" placeholder="เช่น BP010001, PLT-20261211-001, 20261124 หรือ W01E0111" value="{{ search_query }}">
+                        <input type="text" name="q" placeholder="เช่น BP010001, เลขพาเลท, 20261124 หรือ W01E0111" value="{{ search_query }}">
                     </div>
                     <div class="date-row">
                         <div style="flex: 1;">
@@ -1174,12 +1156,8 @@
 
                         <div class="qr-grid-2">
                             <div class="form-group" style="margin-bottom: 10px;">
-                                <label>Pallet No.:</label>
-                                <div style="display: flex; gap: 6px;">
-                                    <input type="text" id="qrPalletNo" placeholder="เช่น PLT-20261211-001" oninput="updateQRLabelPreview()">
-                                    <button type="button" class="btn-auto-pallet" id="btnAutoQRPallet" onclick="generateAutoQRPalletNo()">⚡ รันเลข</button>
-                                </div>
-                                <div class="auto-fill-hint" id="qrPalletHint"></div>
+                                <label>Pallet No. (กรอกเลขพาเลทของบริษัท):</label>
+                                <input type="text" id="qrPalletNo" placeholder="กรอกเลขพาเลท..." oninput="updateQRLabelPreview()">
                             </div>
                             <div class="form-group" style="margin-bottom: 10px;">
                                 <label>Quantity &amp; Unit (เลือก Pack / Cartons / pcs หรือกรอกเอง):</label>
@@ -1242,7 +1220,7 @@
                         <div class="form-grid-2">
                             <div class="form-group">
                                 <label>เลขพาเลท (Pallet No.):</label>
-                                <input type="text" name="pallet_no" id="palletNoInput" placeholder="เช่น PLT-20261211-001" oninput="updateSelectedItemBalanceCard()">
+                                <input type="text" name="pallet_no" id="palletNoInput" placeholder="กรอกเลขพาเลท..." oninput="updateSelectedItemBalanceCard()">
                             </div>
 
                             <div class="form-group">
@@ -1294,7 +1272,6 @@
         let qrAutoTimer = null;
         let lastFetchedInboundCode = "";
         let lastFetchedQRCode = "";
-        let localPalletSeqOffset = 0;
 
         function fmtNum(n) {
             return Number.isInteger(n) ? n.toLocaleString() : Number(n.toFixed(2)).toLocaleString();
@@ -1331,43 +1308,6 @@
             });
         }
 
-        function generateAutoQRPalletNo() {
-            const btn = document.getElementById("btnAutoQRPallet");
-            const hintEl = document.getElementById("qrPalletHint");
-            const inputEl = document.getElementById("qrPalletNo");
-            if (btn) btn.disabled = true;
-            if (hintEl) hintEl.innerText = "⏳ กำลังรันเลขพาเลท...";
-
-            fetch(`/next_pallet_no?t=${new Date().getTime()}`)
-                .then(res => res.json())
-                .then(data => {
-                    if (btn) btn.disabled = false;
-                    if (data && data.success) {
-                        const baseSeq = parseInt(data.next_seq, 10) || 1;
-                        const finalSeq = baseSeq + localPalletSeqOffset;
-                        localPalletSeqOffset += 1;
-                        const generatedCode = `PLT-${data.date}-${String(finalSeq).padStart(3, "0")}`;
-                        if (inputEl) inputEl.value = generatedCode;
-                        if (hintEl) hintEl.innerText = `✓ รันเลขพาเลท ${generatedCode} เรียบร้อย`;
-                        updateQRLabelPreview();
-                    } else if (hintEl) {
-                        hintEl.innerText = "⚠️ ไม่สามารถรันเลขอัตโนมัติได้";
-                    }
-                })
-                .catch(() => {
-                    if (btn) btn.disabled = false;
-                    const now = new Date();
-                    const y = now.getFullYear();
-                    const m = String(now.getMonth() + 1).padStart(2, "0");
-                    const d = String(now.getDate()).padStart(2, "0");
-                    localPalletSeqOffset += 1;
-                    const fallbackCode = `PLT-${y}${m}${d}-${String(localPalletSeqOffset).padStart(3, "0")}`;
-                    if (inputEl) inputEl.value = fallbackCode;
-                    if (hintEl) hintEl.innerText = `✓ รันเลขพาเลท ${fallbackCode}`;
-                    updateQRLabelPreview();
-                });
-        }
-
         function filterDashboardTables() {
             const inputEl = document.getElementById("dashboardFilterInput");
             const q = inputEl ? inputEl.value.trim().toLowerCase() : "";
@@ -1400,8 +1340,6 @@
                 document.getElementById("qrQty").value = "";
                 document.getElementById("qrUnit").value = "";
                 document.getElementById("qrAutoHint").innerText = "";
-                const pHint = document.getElementById("qrPalletHint");
-                if (pHint) pHint.innerText = "";
                 lastFetchedQRCode = "";
                 syncQRUnitPresetButtons();
                 updateQRLabelPreview();
@@ -2017,8 +1955,8 @@
                         if (hintEl) hintEl.innerText = `✓ ดึงชื่อสินค้าและหน่วยจาก Master_code อัตโนมัติแล้ว`;
                         syncUnitPresetButtons();
                         if (data.lot_serial) document.getElementById("lotSerialInput").value = data.lot_serial;
-                        const lotEl = document.getElementById("lotSerialInput");
-                        if (lotEl && !lotEl.value) lotEl.focus();
+                        const palletEl = document.getElementById("palletNoInput");
+                        if (palletEl && !palletEl.value) palletEl.focus();
                     } else if (hintEl) {
                         hintEl.innerText = "";
                     }
@@ -2327,9 +2265,6 @@
                 itemFieldsGroup.style.display = "none";
                 setItemFieldsRequired(false);
                 if (btnSubmit) btnSubmit.style.display = "none";
-                if (!document.getElementById("qrPalletNo").value.trim()) {
-                    generateAutoQRPalletNo();
-                }
                 updateQRLabelPreview();
                 setTimeout(() => document.getElementById("qrItemCode").focus(), 100);
             }

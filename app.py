@@ -1,5 +1,4 @@
 import os
-import re
 import json
 import datetime
 from flask import Flask, render_template, request, redirect, url_for, jsonify
@@ -408,111 +407,6 @@ def index():
         recent_movements=recent_movements,
         occupied_location_details=occupied_location_details
     )
-
-
-@app.route('/next_pallet_no')
-def next_pallet_no():
-    today_str = datetime.datetime.now(TH_TZ).strftime('%Y%m%d')
-    prefix = f"PLT-{today_str}-"
-    max_seq = 0
-
-    try:
-        sheet = get_google_sheet('DATA_WH')
-        all_rows = sheet.get_all_values()
-        if all_rows:
-            cmap = detect_column_map(all_rows[0])
-            pattern = re.compile(rf'^PLT-{today_str}-(\d+)$', re.IGNORECASE)
-            for row in all_rows[1:]:
-                p_val = get_cell(row, cmap['pallet_no'])
-                m = pattern.match(p_val)
-                if m:
-                    seq = int(m.group(1))
-                    if seq > max_seq:
-                        max_seq = seq
-    except Exception as e:
-        print(f"Error generating next pallet no: {e}")
-
-    next_code = f"{prefix}{max_seq + 1:03d}"
-    return jsonify({
-        'success': True,
-        'pallet_no': next_code,
-        'date': today_str,
-        'next_seq': max_seq + 1
-    })
-
-
-@app.route('/backfill_pallet_no')
-def backfill_pallet_no():
-    try:
-        sheet = get_google_sheet('DATA_WH')
-        all_rows = sheet.get_all_values()
-        if not all_rows or len(all_rows) <= 1:
-            return jsonify({'success': False, 'message': 'ไม่พบข้อมูลในชีต DATA_WH'})
-
-        cmap = detect_column_map(all_rows[0])
-        p_col = col_letter(cmap['pallet_no'])
-
-        daily_seq = {}
-        active_pallet_stack = {}
-        updates = []
-
-        for idx, row in enumerate(all_rows[1:], start=2):
-            dt_str = get_cell(row, cmap['timestamp'])
-            loc = get_cell(row, cmap['location'])
-            status = get_cell(row, cmap['status']).lower()
-            code = get_cell(row, cmap['item_code'])
-            lot = get_cell(row, cmap['lot_serial']) or '-'
-            existing_pallet = get_cell(row, cmap['pallet_no'])
-
-            if not status and not code:
-                continue
-
-            date_part = dt_str.split(' ')[0].replace('-', '') if dt_str else '20261124'
-            if len(date_part) != 8 or not date_part.isdigit():
-                date_part = '20261124'
-
-            match_key = (loc.lower(), code.lower(), lot.lower())
-
-            if existing_pallet and existing_pallet != '-':
-                m = re.match(rf'^PLT-{date_part}-(\d+)$', existing_pallet, re.IGNORECASE)
-                if m:
-                    daily_seq[date_part] = max(daily_seq.get(date_part, 0), int(m.group(1)))
-                if status == 'inbound':
-                    active_pallet_stack.setdefault(match_key, []).append(existing_pallet)
-                continue
-
-            assigned_pallet = ''
-            if status == 'inbound':
-                next_num = daily_seq.get(date_part, 0) + 1
-                daily_seq[date_part] = next_num
-                assigned_pallet = f"PLT-{date_part}-{next_num:03d}"
-                active_pallet_stack.setdefault(match_key, []).append(assigned_pallet)
-            elif status == 'outbound':
-                if active_pallet_stack.get(match_key):
-                    assigned_pallet = active_pallet_stack[match_key][-1]
-                else:
-                    next_num = daily_seq.get(date_part, 0) + 1
-                    daily_seq[date_part] = next_num
-                    assigned_pallet = f"PLT-{date_part}-{next_num:03d}"
-
-            if assigned_pallet:
-                updates.append({
-                    'range': f'{p_col}{idx}',
-                    'values': [[assigned_pallet]]
-                })
-
-        if updates:
-            sheet.batch_update(updates, value_input_option='USER_ENTERED')
-
-        sync_all_balances_in_sheet(sheet, normalize_existing_units=True)
-
-        return jsonify({
-            'success': True,
-            'updated_pallets': len(updates),
-            'message': f'เติมเลข Pallet No. ย้อนหลังเรียบร้อยแล้ว ({len(updates)} แถว)'
-        })
-    except Exception as e:
-        return jsonify({'success': False, 'message': str(e)}), 500
 
 
 @app.route('/recalc_balance')
