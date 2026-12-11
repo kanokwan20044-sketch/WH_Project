@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=Sarabun:wght@500;600;700&display=swap" rel="stylesheet">
 
-    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.9/html5-qrcode.min.js" type="text/javascript"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         @font-face {
@@ -144,6 +144,12 @@
             color: #047857;
         }
 
+        .status-pill.offline {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #b91c1c;
+        }
+
         .section-bar {
             background: #f8fafc;
             color: var(--text-body);
@@ -260,6 +266,19 @@
             font-weight: 700;
         }
 
+        .selected-pallet-tag {
+            display: inline-block;
+            margin-top: 4px;
+            margin-left: 6px;
+            background: #e0e7ff;
+            color: #3730a3;
+            border: 1px solid #c7d2fe;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
         .selected-item-bal-wrap {
             text-align: right;
         }
@@ -309,6 +328,24 @@
             background: #f1f5f9;
             border-color: var(--brand-primary);
             color: var(--brand-primary);
+        }
+
+        .btn-auto-pallet {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 0 14px;
+            font-family: inherit;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-auto-pallet:disabled {
+            opacity: 0.6;
+            cursor: wait;
         }
 
         .auto-fill-hint {
@@ -617,6 +654,18 @@
             font-size: 19px;
         }
 
+        .alert-error-banner {
+            background: #fef2f2;
+            color: #991b1b;
+            padding: 13px 16px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            text-align: center;
+            font-weight: 700;
+            border: 1px solid #fca5a5;
+            font-size: 18px;
+        }
+
         .dashboard-section, .search-section, .qr-label-section {
             background: var(--bg-soft);
             border: 1px solid var(--border-color);
@@ -812,7 +861,11 @@
                         <div class="top-sub">บริษัท ชาช่าไทย จำกัด เชียงราย • Google Sheets Sync</div>
                     </div>
                 </div>
-                <span class="status-pill live">● เชื่อมต่อสำเร็จ</span>
+                {% if error_message %}
+                    <span class="status-pill offline">● เชื่อมต่อขัดข้อง</span>
+                {% else %}
+                    <span class="status-pill live">● เชื่อมต่อสำเร็จ</span>
+                {% endif %}
             </div>
 
             <div class="status-strip">
@@ -822,11 +875,17 @@
         </div>
 
         <div class="section-bar">
-            <span>ระบบสต็อกสินค้า — แสดงยอดคงเหลือตามสินค้าและ Lot</span>
+            <span>ระบบสต็อกสินค้า — แสดงยอดคงเหลือตามสินค้า Lot และ Pallet</span>
             <span>DATA_WH • Balance &amp; Unit</span>
         </div>
 
         <div class="body-pad">
+            {% if error_message %}
+                <div class="alert-error-banner">
+                    ⚠️ ไม่สามารถเชื่อมต่อ Google Sheets ได้: {{ error_message }}
+                </div>
+            {% endif %}
+
             <div class="tile-menu-grid" id="modeTabs">
                 <button type="button" class="menu-tile-btn active" data-mode="Inbound" onclick="selectModeTab('Inbound')">📥 รับเข้า (Inbound)</button>
                 <button type="button" class="menu-tile-btn" data-mode="Outbound" onclick="selectModeTab('Outbound')">📤 เบิกออก (Outbound)</button>
@@ -855,8 +914,8 @@
                 </div>
 
                 <div class="dash-filter-row">
-                    <label for="dashboardFilterInput">🔎 กรองด่วนในตารางคงเหลือ (รหัสสินค้า, ชื่อสินค้า, Lot หรือพิกัด):</label>
-                    <input type="text" id="dashboardFilterInput" placeholder="พิมพ์คำค้นหา เช่น FG010009, 20261122 หรือ W01A0212..." oninput="filterDashboardTables()">
+                    <label for="dashboardFilterInput">🔎 กรองด่วนในตารางคงเหลือ (รหัสสินค้า, ชื่อสินค้า, Lot, Pallet หรือพิกัด):</label>
+                    <input type="text" id="dashboardFilterInput" placeholder="พิมพ์คำค้นหา เช่น FG010009, 20261122, PLT-20261211-001 หรือ W01A0212..." oninput="filterDashboardTables()">
                 </div>
 
                 <div class="dash-card">
@@ -907,6 +966,7 @@
                                     <th>รหัสสินค้า</th>
                                     <th>ชื่อสินค้า</th>
                                     <th>ล็อต (Lot)</th>
+                                    <th>Pallet No.</th>
                                     <th style="text-align: right;">คงเหลือ</th>
                                     <th>หน่วย</th>
                                 </tr>
@@ -919,12 +979,13 @@
                                             <td><b>{{ loc_item.item_code }}</b></td>
                                             <td>{{ loc_item.product_name }}</td>
                                             <td style="color: #b45309; font-weight: 700;">{{ loc_item.lot_serial }}</td>
+                                            <td style="color: #3730a3; font-weight: 700;">{{ loc_item.pallet_no }}</td>
                                             <td style="text-align: right; color: #16a34a; font-weight: 800;">{{ loc_item.balance }}</td>
                                             <td><b>{{ loc_item.unit }}</b></td>
                                         </tr>
                                     {% endfor %}
                                 {% else %}
-                                    <tr><td colspan="6" style="text-align: center; color: #64748b;">ไม่มีล็อกที่มียอดคงเหลือค้างอยู่</td></tr>
+                                    <tr><td colspan="7" style="text-align: center; color: #64748b;">ไม่มีล็อกที่มียอดคงเหลือค้างอยู่</td></tr>
                                 {% endif %}
                             </tbody>
                         </table>
@@ -939,8 +1000,8 @@
 
                 <form action="/" method="GET" style="margin-top: 10px;">
                     <div class="form-group" style="margin-bottom: 10px;">
-                        <label>ระบุคำค้นหา (Item Code, ชื่อสินค้า, Lot หรือพิกัดล็อก):</label>
-                        <input type="text" name="q" placeholder="เช่น BP010001, 20261124 หรือ W01E0111" value="{{ search_query }}">
+                        <label>ระบุคำค้นหา (Item Code, ชื่อสินค้า, Lot, Pallet หรือพิกัดล็อก):</label>
+                        <input type="text" name="q" placeholder="เช่น BP010001, 20261124, PLT-20261211-001 หรือ W01E0111" value="{{ search_query }}">
                     </div>
                     <div class="date-row">
                         <div style="flex: 1;">
@@ -969,6 +1030,7 @@
                                             <th>รหัสสินค้า</th>
                                             <th>ชื่อสินค้า</th>
                                             <th>ล็อตสินค้า (Lot)</th>
+                                            <th>Pallet No.</th>
                                             <th style="text-align: right;">จำนวน</th>
                                             <th>หน่วย</th>
                                             <th style="text-align: right;">Balance สะสม</th>
@@ -992,6 +1054,7 @@
                                                 <td><b>{{ item.item_code }}</b></td>
                                                 <td>{{ item.product_name }}</td>
                                                 <td style="color: #b45309; font-weight: bold;">{{ item.lot_serial }}</td>
+                                                <td style="color: #3730a3; font-weight: bold;">{{ item.pallet_no }}</td>
                                                 <td style="text-align: right; font-weight: bold; color: #2563eb;">{{ item.quantity }}</td>
                                                 <td style="color: #475569;">{{ item.unit }}</td>
                                                 <td style="text-align: right; font-weight: bold; color: #16a34a;">{{ item.balance }}</td>
@@ -1008,7 +1071,7 @@
                     </div>
                 {% else %}
                     <div style="margin-top: 12px; font-size: 17px; color: var(--text-muted); background: #ffffff; padding: 12px 14px; border-radius: 10px; border: 1px dashed var(--border-strong);">
-                        💡 <b>คำแนะนำ:</b> ระบุรหัสสินค้า เลขล็อต หรือเลือกช่วงวันที่เพื่อดูยอดเคลื่อนไหวรับเข้า-เบิกออกรวม สำหรับนำไปเทียบกับยอดนับจริงหน้างานคลัง
+                        💡 <b>คำแนะนำ:</b> ระบุรหัสสินค้า เลขล็อต เลขพาเลท หรือเลือกช่วงวันที่เพื่อดูยอดเคลื่อนไหวรับเข้า-เบิกออกรวม สำหรับนำไปเทียบกับยอดนับจริงหน้างานคลัง
                     </div>
                 {% endif %}
             </div>
@@ -1040,7 +1103,7 @@
             </div>
 
             <div class="outbound-lot-picker" id="outboundLotPicker">
-                <div class="outbound-lot-title">📦 เลือกรายการ Lot สินค้าที่ต้องการเบิกจ่าย:</div>
+                <div class="outbound-lot-title">📦 เลือกรายการ Lot / Pallet สินค้าที่ต้องการเบิกจ่าย:</div>
                 <div id="outboundLotChoices"></div>
             </div>
 
@@ -1048,12 +1111,12 @@
                 <div><b>📋 ข้อมูลสินค้าที่เลือกเบิกจ่าย:</b></div>
                 <div style="margin-top: 4px;">
                     รหัสสินค้า: <b id="sumItemCode">-</b> | ชื่อสินค้า: <b id="sumProductName">-</b><br>
-                    Lot: <b id="sumLotSerial" style="color: #b45309;">-</b> | Location: <b id="sumLocation">-</b> | หน่วย: <b id="sumUnit">-</b>
+                    Lot: <b id="sumLotSerial" style="color: #b45309;">-</b> | Pallet No.: <b id="sumPalletNo" style="color: #3730a3;">-</b> | Location: <b id="sumLocation">-</b> | หน่วย: <b id="sumUnit">-</b>
                 </div>
             </div>
 
             <div class="outbound-location-result" id="outboundLocationBox">
-                📍 พิกัดจัดเก็บสินค้า (Location): <b id="foundLocationText" style="color: #15803d; font-size: 20px;">-</b>
+                📍 พิกัดจัดเก็บสินค้า (Location): <b id="foundLocationText" style="color: #15803d; font-size: 20px;">-</b> | 🏷️ Pallet No.: <b id="foundPalletText" style="color: #3730a3; font-size: 20px;">-</b>
             </div>
 
             <div class="outbound-alert-box" id="outboundAlertBox"></div>
@@ -1104,7 +1167,11 @@
                         <div class="qr-grid-2">
                             <div class="form-group" style="margin-bottom: 10px;">
                                 <label>Pallet No.:</label>
-                                <input type="text" id="qrPalletNo" placeholder="เลขพาเลท..." oninput="updateQRLabelPreview()">
+                                <div style="display: flex; gap: 6px;">
+                                    <input type="text" id="qrPalletNo" placeholder="เช่น PLT-20261211-001" oninput="updateQRLabelPreview()">
+                                    <button type="button" class="btn-auto-pallet" id="btnAutoQRPallet" onclick="generateAutoQRPalletNo()">⚡ รันเลข</button>
+                                </div>
+                                <div class="auto-fill-hint" id="qrPalletHint"></div>
                             </div>
                             <div class="form-group" style="margin-bottom: 10px;">
                                 <label>Quantity &amp; Unit (เลือก Pack / Cartons / pcs หรือกรอกเอง):</label>
@@ -1143,18 +1210,18 @@
                             <label id="itemCodeLabel">รหัสสินค้า (Item Code):</label>
 
                             <div id="outboundScannerInputGroup" style="display: none; margin-bottom: 8px;">
-                                <button type="button" class="btn-outbound-scan" id="btnScanOutbound" onclick="startOutboundScanner()">📷 สแกนบาร์โค้ด / QR สินค้าออก</button>
+                                <button type="button" class="btn-outbound-scan" id="btnScanOutbound" onclick="startOutboundScanner()">📷 สแกนบาร์โค้ด / QR ป้ายพาเลทสินค้าออก</button>
                                 <div id="outboundReader"></div>
                             </div>
 
                             <div style="display: flex; gap: 8px;" id="outboundSearchContainer">
-                                <input type="text" name="item_code" id="itemCodeInput" placeholder="สแกนหรือพิมพ์รหัสสินค้าเพื่อค้นหา..." style="flex: 1;" oninput="handleItemCodeInput()" onchange="handleItemCodeInput()">
+                                <input type="text" name="item_code" id="itemCodeInput" placeholder="สแกนป้าย QR พาเลท หรือพิมพ์รหัสสินค้า..." style="flex: 1;" oninput="handleItemCodeInput()" onchange="handleItemCodeInput()">
                                 <button type="button" class="btn-search" id="btnSearchOutbound" onclick="searchOutboundLocation()">🔍 ค้นหา</button>
                             </div>
                             <div class="auto-fill-hint" id="itemAutoHint"></div>
 
                             <div id="inboundScannerInputGroup" style="display: none; margin-top: 8px;">
-                                <button type="button" class="btn-scanner" id="btnScanItem" onclick="startItemScanner()">📷 สแกนครั้งที่ 2: สแกนบาร์โค้ดสินค้า</button>
+                                <button type="button" class="btn-scanner" id="btnScanItem" onclick="startItemScanner()">📷 สแกนครั้งที่ 2: สแกนบาร์โค้ด / QR ป้ายพาเลท</button>
                                 <div id="itemReader"></div>
                             </div>
                         </div>
@@ -1171,23 +1238,30 @@
                             </div>
 
                             <div class="form-group">
+                                <label>เลขพาเลท (Pallet No.):</label>
+                                <input type="text" name="pallet_no" id="palletNoInput" placeholder="เช่น PLT-20261211-001" oninput="updateSelectedItemBalanceCard()">
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
                                 <div class="qty-field-box" id="qtyFieldBox">
                                     <div class="qty-label-row">
                                         <label for="quantityInput">จำนวน (Quantity):</label>
                                         <span class="qty-inline-alert" id="qtyInlineAlert">สินค้าไม่เพียงพอต่อการเบิก</span>
                                     </div>
-                                    <input type="number" name="quantity" id="quantityInput" value="1" min="1" oninput="validateOutboundQty()" onchange="validateOutboundQty()">
+                                    <input type="number" name="quantity" id="quantityInput" value="1" min="1" step="any" oninput="validateOutboundQty()" onchange="validateOutboundQty()">
                                 </div>
                             </div>
-                        </div>
 
-                        <div class="form-group">
-                            <label>หน่วย (Unit):</label>
-                            <input type="text" name="unit" id="unitInput" placeholder="หน่วยสินค้า (Pack / Cartons / pcs)..." oninput="syncUnitPresetButtons(); updateSelectedItemBalanceCard()">
-                            <div class="unit-preset-row">
-                                <button type="button" class="unit-preset-btn" data-unit="Pack" onclick="setUnitPreset('Pack')">Pack</button>
-                                <button type="button" class="unit-preset-btn" data-unit="Cartons" onclick="setUnitPreset('Cartons')">Cartons</button>
-                                <button type="button" class="unit-preset-btn" data-unit="pcs" onclick="setUnitPreset('pcs')">pcs</button>
+                            <div class="form-group">
+                                <label>หน่วย (Unit):</label>
+                                <input type="text" name="unit" id="unitInput" placeholder="หน่วยสินค้า (Pack / Cartons / pcs)..." oninput="syncUnitPresetButtons(); updateSelectedItemBalanceCard()">
+                                <div class="unit-preset-row">
+                                    <button type="button" class="unit-preset-btn" data-unit="Pack" onclick="setUnitPreset('Pack')">Pack</button>
+                                    <button type="button" class="unit-preset-btn" data-unit="Cartons" onclick="setUnitPreset('Cartons')">Cartons</button>
+                                    <button type="button" class="unit-preset-btn" data-unit="pcs" onclick="setUnitPreset('pcs')">pcs</button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1199,7 +1273,7 @@
     </div>
 
     <script>
-        const initialInboundLocation = "{{ location|e }}";
+        const initialInboundLocation = {{ location|tojson|safe }};
         const searchResultsData = {{ search_results|tojson|safe }};
         const dashboardItemsData = {{ dashboard_items|tojson|safe }};
         const logoUrl = window.location.origin + "/static/logo.png";
@@ -1212,9 +1286,68 @@
         let qrAutoTimer = null;
         let lastFetchedInboundCode = "";
         let lastFetchedQRCode = "";
+        let localPalletSeqOffset = 0;
 
         function fmtNum(n) {
             return Number.isInteger(n) ? n.toLocaleString() : Number(n.toFixed(2)).toLocaleString();
+        }
+
+        function parseQRPayload(rawText) {
+            const cleaned = String(rawText || "").trim();
+            if (!cleaned.includes('#')) {
+                return { isFullQR: false, code: cleaned, description: "", qty: "", unit: "", lot: "", pallet: "" };
+            }
+            const parts = cleaned.split('#');
+            const normPart = (idx) => {
+                const v = (parts[idx] || "").trim();
+                return (v && v !== "-") ? v : "";
+            };
+            return {
+                isFullQR: true,
+                code: (parts[0] || "").trim(),
+                description: normPart(1),
+                qty: normPart(2),
+                unit: normPart(3),
+                lot: normPart(4),
+                pallet: normPart(5)
+            };
+        }
+
+        function generateAutoQRPalletNo() {
+            const btn = document.getElementById("btnAutoQRPallet");
+            const hintEl = document.getElementById("qrPalletHint");
+            const inputEl = document.getElementById("qrPalletNo");
+            if (btn) btn.disabled = true;
+            if (hintEl) hintEl.innerText = "⏳ กำลังรันเลขพาเลท...";
+
+            fetch(`/next_pallet_no?t=${new Date().getTime()}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (btn) btn.disabled = false;
+                    if (data && data.success) {
+                        const baseSeq = parseInt(data.next_seq, 10) || 1;
+                        const finalSeq = baseSeq + localPalletSeqOffset;
+                        localPalletSeqOffset += 1;
+                        const generatedCode = `PLT-${data.date}-${String(finalSeq).padStart(3, "0")}`;
+                        if (inputEl) inputEl.value = generatedCode;
+                        if (hintEl) hintEl.innerText = `✓ รันเลขพาเลท ${generatedCode} เรียบร้อย`;
+                        updateQRLabelPreview();
+                    } else if (hintEl) {
+                        hintEl.innerText = "⚠️ ไม่สามารถรันเลขอัตโนมัติได้";
+                    }
+                })
+                .catch(() => {
+                    if (btn) btn.disabled = false;
+                    const now = new Date();
+                    const y = now.getFullYear();
+                    const m = String(now.getMonth() + 1).padStart(2, "0");
+                    const d = String(now.getDate()).padStart(2, "0");
+                    localPalletSeqOffset += 1;
+                    const fallbackCode = `PLT-${y}${m}${d}-${String(localPalletSeqOffset).padStart(3, "0")}`;
+                    if (inputEl) inputEl.value = fallbackCode;
+                    if (hintEl) hintEl.innerText = `✓ รันเลขพาเลท ${fallbackCode}`;
+                    updateQRLabelPreview();
+                });
         }
 
         function filterDashboardTables() {
@@ -1231,6 +1364,14 @@
             });
         }
 
+        function focusItemInputIfReady() {
+            const statusVal = document.getElementById("statusSelect").value;
+            const codeInput = document.getElementById("itemCodeInput");
+            if ((statusVal === "Inbound" || statusVal === "Outbound") && codeInput && !codeInput.disabled) {
+                setTimeout(() => codeInput.focus(), 100);
+            }
+        }
+
         function clearFormFields() {
             const statusVal = document.getElementById("statusSelect").value;
             if (statusVal === "Create QR Label") {
@@ -1241,9 +1382,12 @@
                 document.getElementById("qrQty").value = "";
                 document.getElementById("qrUnit").value = "";
                 document.getElementById("qrAutoHint").innerText = "";
+                const pHint = document.getElementById("qrPalletHint");
+                if (pHint) pHint.innerText = "";
                 lastFetchedQRCode = "";
                 syncQRUnitPresetButtons();
                 updateQRLabelPreview();
+                document.getElementById("qrItemCode").focus();
                 return;
             }
 
@@ -1251,6 +1395,7 @@
                 document.getElementById("itemCodeInput").value = "";
                 document.getElementById("productNameInput").value = "";
                 document.getElementById("lotSerialInput").value = "";
+                document.getElementById("palletNoInput").value = "";
                 document.getElementById("quantityInput").value = "1";
                 document.getElementById("unitInput").value = "";
                 document.getElementById("itemAutoHint").innerText = "";
@@ -1262,6 +1407,7 @@
             }
             updateSelectedItemBalanceCard();
             validateOutboundQty();
+            focusItemInputIfReady();
         }
 
         function findItemStockInfo(code, lot, prodName) {
@@ -1291,6 +1437,7 @@
             const codeEl = document.getElementById("itemCodeInput");
             const nameEl = document.getElementById("productNameInput");
             const lotEl = document.getElementById("lotSerialInput");
+            const palletEl = document.getElementById("palletNoInput");
             const unitEl = document.getElementById("unitInput");
             const metaEl = document.getElementById("selectedItemMeta");
             const numEl = document.getElementById("selectedItemBalNum");
@@ -1301,6 +1448,7 @@
             const code = codeEl.value.trim();
             const name = nameEl ? nameEl.value.trim() : "";
             const lot = lotEl ? lotEl.value.trim() : "";
+            const pallet = palletEl ? palletEl.value.trim() : "";
             const unit = unitEl ? unitEl.value.trim() : "";
 
             if (!isActiveMode || (!code && !name && !lot)) {
@@ -1313,13 +1461,14 @@
             boxEl.style.display = "flex";
             const found = findItemStockInfo(code, lot, name);
             const lotDisplay = lot || (found && found.lot_serial && found.lot_serial !== "-" ? found.lot_serial : "-");
+            const palletBadge = pallet ? `<span class="selected-pallet-tag">Pallet: ${pallet}</span>` : "";
 
             if (found) {
                 const balVal = Math.max(parseFloat(String(found.balance || "0").replace(/,/g, "")) || 0, 0);
-                metaEl.innerHTML = `สินค้า: <b>${found.product_name}</b> (${found.item_code})<br><span class="selected-lot-tag">Lot: ${lotDisplay}</span>`;
+                metaEl.innerHTML = `สินค้า: <b>${found.product_name}</b> (${found.item_code})<br><span class="selected-lot-tag">Lot: ${lotDisplay}</span>${palletBadge}`;
                 numEl.innerText = `${fmtNum(balVal)} ${found.unit || unit || ""}`.trim();
             } else {
-                metaEl.innerHTML = `สินค้า: <b>${name || code || "-"}</b><br><span class="selected-lot-tag">Lot: ${lotDisplay}</span>`;
+                metaEl.innerHTML = `สินค้า: <b>${name || code || "-"}</b><br><span class="selected-lot-tag">Lot: ${lotDisplay}</span>${palletBadge}`;
                 numEl.innerText = `0 ${unit}`.trim();
             }
         }
@@ -1659,7 +1808,7 @@
 
         function setInboundFormLocked(locked) {
             isLocationLockedByStock = locked;
-            ["itemCodeInput", "productNameInput", "lotSerialInput", "quantityInput", "unitInput"].forEach(id => {
+            ["itemCodeInput", "productNameInput", "lotSerialInput", "palletNoInput", "quantityInput", "unitInput"].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.disabled = locked;
             });
@@ -1683,7 +1832,10 @@
             lockBox.style.display = "none";
             setInboundFormLocked(false);
 
-            if (!loc) return;
+            if (!loc) {
+                focusItemInputIfReady();
+                return;
+            }
 
             fetch(`/check_location_stock?location=${encodeURIComponent(loc)}`)
                 .then(response => response.json())
@@ -1694,6 +1846,7 @@
                             const li = document.createElement("li");
                             li.innerHTML = `รหัสสินค้า: <b>${item.item_code}</b> | ชื่อสินค้า: <b>${item.product_name}</b>` +
                                 (item.lot_serial ? ` | Lot: <b>${item.lot_serial}</b>` : '') +
+                                (item.pallet_no && item.pallet_no !== '-' ? ` | Pallet: <b>${item.pallet_no}</b>` : '') +
                                 ` | คงเหลือ: <b>${item.quantity} ${item.unit}</b>`;
                             lockList.appendChild(li);
                         });
@@ -1701,6 +1854,8 @@
                             lockBox.style.display = "block";
                             setInboundFormLocked(true);
                         }
+                    } else {
+                        focusItemInputIfReady();
                     }
                 })
                 .catch(err => console.error("Error checking location stock:", err));
@@ -1711,7 +1866,7 @@
             readerDiv.style.display = "block";
             const scanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 });
             scanner.render((decodedText) => {
-                window.location.href = "/?location=" + encodeURIComponent(decodedText);
+                window.location.href = "/?location=" + encodeURIComponent(decodedText.trim());
                 scanner.clear();
             }, () => {});
         }
@@ -1745,12 +1900,15 @@
                 { facingMode: "environment" },
                 { fps: 10, qrbox: 250 },
                 (decodedText) => {
-                    let code = decodedText.trim();
-                    if (code.includes('#')) code = code.split('#')[0].trim();
-                    document.getElementById("itemCodeInput").value = code;
+                    const parsed = parseQRPayload(decodedText);
+                    document.getElementById("itemCodeInput").value = parsed.code;
                     outboundScannerInstance.stop().then(() => {
                         readerDiv.style.display = "none";
-                        searchOutboundLocation();
+                        searchOutboundLocation({
+                            targetLot: parsed.lot,
+                            targetPallet: parsed.pallet,
+                            targetQty: parsed.qty
+                        });
                     }).catch(() => {});
                 },
                 () => {}
@@ -1758,18 +1916,24 @@
         }
 
         function processScannedData(rawText) {
-            if (rawText.includes('#')) {
-                const parts = rawText.split('#');
-                if (parts.length >= 1) document.getElementById("itemCodeInput").value = parts[0].trim();
-                if (parts.length >= 2) document.getElementById("productNameInput").value = parts[1].trim();
-                if (parts.length >= 3) document.getElementById("quantityInput").value = parts[2].trim();
-                if (parts.length >= 4) {
-                    document.getElementById("unitInput").value = parts[3].trim();
+            const parsed = parseQRPayload(rawText);
+            if (parsed.isFullQR) {
+                document.getElementById("itemCodeInput").value = parsed.code;
+                lastFetchedInboundCode = parsed.code;
+
+                if (parsed.description) document.getElementById("productNameInput").value = parsed.description;
+                if (parsed.qty) document.getElementById("quantityInput").value = parsed.qty;
+                if (parsed.unit) {
+                    document.getElementById("unitInput").value = parsed.unit;
                     syncUnitPresetButtons();
                 }
-                if (parts.length >= 5) document.getElementById("lotSerialInput").value = parts[4].trim();
+                if (parsed.lot) document.getElementById("lotSerialInput").value = parsed.lot;
+                if (parsed.pallet) document.getElementById("palletNoInput").value = parsed.pallet;
+
+                const hintEl = document.getElementById("itemAutoHint");
+                if (hintEl) hintEl.innerText = "✓ อ่านข้อมูล (รวมถึง Lot และ Pallet No.) จากป้าย QR Code เรียบร้อยแล้ว";
             } else {
-                document.getElementById("itemCodeInput").value = rawText;
+                document.getElementById("itemCodeInput").value = parsed.code;
                 fetchProductInfo();
             }
             updateSelectedItemBalanceCard();
@@ -1778,13 +1942,24 @@
 
         function handleItemCodeInput() {
             const statusVal = document.getElementById("statusSelect").value;
-            const code = document.getElementById("itemCodeInput").value.trim();
+            const rawVal = document.getElementById("itemCodeInput").value.trim();
             const hintEl = document.getElementById("itemAutoHint");
 
             if (statusVal === "Outbound") {
+                if (rawVal.includes('#')) {
+                    const parsed = parseQRPayload(rawVal);
+                    document.getElementById("itemCodeInput").value = parsed.code;
+                    searchOutboundLocation({
+                        targetLot: parsed.lot,
+                        targetPallet: parsed.pallet,
+                        targetQty: parsed.qty
+                    });
+                    return;
+                }
                 clearOutboundState();
             }
 
+            const code = document.getElementById("itemCodeInput").value.trim();
             updateSelectedItemBalanceCard();
 
             if (!code) {
@@ -1793,6 +1968,10 @@
             }
 
             if (statusVal === "Inbound") {
+                if (code.includes('#')) {
+                    processScannedData(code);
+                    return;
+                }
                 if (inboundAutoTimer) clearTimeout(inboundAutoTimer);
                 if (code.length >= 3) {
                     inboundAutoTimer = setTimeout(() => {
@@ -1820,6 +1999,8 @@
                         if (hintEl) hintEl.innerText = `✓ ดึงชื่อสินค้าและหน่วยจาก Master_code อัตโนมัติแล้ว`;
                         syncUnitPresetButtons();
                         if (data.lot_serial) document.getElementById("lotSerialInput").value = data.lot_serial;
+                        const lotEl = document.getElementById("lotSerialInput");
+                        if (lotEl && !lotEl.value) lotEl.focus();
                     } else if (hintEl) {
                         hintEl.innerText = "";
                     }
@@ -1828,22 +2009,24 @@
                 .catch(err => console.error("Error fetching master code:", err));
         }
 
-        function updateOutboundSummary(code, prodName, lotSerial, loc, unit) {
+        function updateOutboundSummary(code, prodName, lotSerial, palletNo, loc, unit) {
             document.getElementById("sumItemCode").innerText = code || "-";
             document.getElementById("sumProductName").innerText = prodName || "-";
             document.getElementById("sumLotSerial").innerText = lotSerial || "-";
+            document.getElementById("sumPalletNo").innerText = palletNo || "-";
             document.getElementById("sumLocation").innerText = loc || "-";
             document.getElementById("sumUnit").innerText = unit || "-";
             document.getElementById("outboundSummaryBox").style.display = "block";
         }
 
-        function selectOutboundOption(opt, btnElement) {
+        function selectOutboundOption(opt, btnElement, presetQty = "") {
             document.querySelectorAll(".lot-choice-btn").forEach(b => b.classList.remove("selected"));
             if (btnElement) btnElement.classList.add("selected");
 
             const code = document.getElementById("itemCodeInput").value.trim();
             const prodName = opt.product_name || "";
             const lotVal = (opt.lot_serial && opt.lot_serial !== "-") ? opt.lot_serial : "";
+            const palletVal = (opt.pallet_no && opt.pallet_no !== "-") ? opt.pallet_no : "-";
             const locVal = opt.location || "ไม่ระบุพิกัด";
             const unitVal = opt.unit || "Pack";
 
@@ -1853,16 +2036,27 @@
 
             document.getElementById("productNameInput").value = prodName;
             document.getElementById("lotSerialInput").value = lotVal;
+            document.getElementById("palletNoInput").value = palletVal;
             document.getElementById("unitInput").value = unitVal;
+            if (presetQty) {
+                const parsedPreset = parseFloat(String(presetQty).replace(/,/g, ""));
+                if (!Number.isNaN(parsedPreset) && parsedPreset > 0) {
+                    document.getElementById("quantityInput").value = (selectedLotMaxBalance !== null && parsedPreset > selectedLotMaxBalance)
+                        ? selectedLotMaxBalance
+                        : parsedPreset;
+                }
+            }
             syncUnitPresetButtons();
             document.getElementById("foundLocationText").innerText = locVal;
+            document.getElementById("foundPalletText").innerText = palletVal;
             document.getElementById("outboundLocationBox").style.display = "block";
             document.getElementById("formLocationInput").value = locVal;
 
-            updateOutboundSummary(code, prodName, lotVal || "-", locVal, unitVal);
+            updateOutboundSummary(code, prodName, lotVal || "-", palletVal, locVal, unitVal);
             updateSelectedItemBalanceCard();
             validateOutboundQty();
             document.getElementById("quantityInput").focus();
+            document.getElementById("quantityInput").select();
         }
 
         function clearOutboundState() {
@@ -1885,6 +2079,7 @@
                 alertBox.innerText = "";
             }
             document.getElementById("foundLocationText").innerText = "-";
+            document.getElementById("foundPalletText").innerText = "-";
             document.getElementById("formLocationInput").value = "";
             updateSelectedItemBalanceCard();
             validateOutboundQty();
@@ -1899,12 +2094,23 @@
             alert(msg);
         }
 
-        function searchOutboundLocation() {
+        function searchOutboundLocation(scanMeta = {}) {
             const codeInput = document.getElementById("itemCodeInput");
-            const code = codeInput ? codeInput.value.trim() : "";
+            const rawInput = codeInput ? codeInput.value.trim() : "";
+            const parsed = parseQRPayload(rawInput);
+
+            const code = parsed.code;
+            const targetLot = (scanMeta.targetLot || parsed.lot || "").trim();
+            const targetPallet = (scanMeta.targetPallet || parsed.pallet || "").trim();
+            const targetQty = (scanMeta.targetQty || parsed.qty || "").trim();
+
+            if (codeInput && parsed.isFullQR) {
+                codeInput.value = code;
+            }
+
             const hintEl = document.getElementById("itemAutoHint");
             if (!code) {
-                alert("กรุณาสแกนหรือกรอกรหัสสินค้าก่อนกดค้นหา");
+                alert("กรุณาสแกนป้าย QR พาเลท หรือกรอกรหัสสินค้าก่อนกดค้นหา");
                 return;
             }
 
@@ -1926,16 +2132,53 @@
                     if (validOptions.length > 0) {
                         hasOutboundStockAvailable = true;
                         document.getElementById("productNameInput").value = data.product_name || "";
-                        if (hintEl) hintEl.innerText = `✓ พบสต็อกพร้อมเบิกจ่าย (${validOptions.length} รายการ)`;
 
                         const uniqueMap = new Map();
                         validOptions.forEach(opt => {
-                            const k = `${String(opt.lot_serial || "").trim().toLowerCase()}__${String(opt.location || "").trim().toLowerCase()}__${String(opt.unit || "").trim().toLowerCase()}`;
+                            const k = `${String(opt.lot_serial || "").trim().toLowerCase()}__${String(opt.location || "").trim().toLowerCase()}__${String(opt.pallet_no || "").trim().toLowerCase()}__${String(opt.unit || "").trim().toLowerCase()}`;
                             if (!uniqueMap.has(k)) {
                                 uniqueMap.set(k, opt);
                             }
                         });
                         const options = Array.from(uniqueMap.values());
+
+                        // ค้นหาปุ่มที่ตรงกับ Pallet No. (และ Lot ถ้ามี) จากป้าย QR ที่สแกน
+                        let matchedIndex = 0;
+                        let matchStatusNote = `✓ พบสต็อกพร้อมเบิกจ่าย (${options.length} รายการ)`;
+
+                        if (targetPallet || targetLot) {
+                            const tPalletLow = targetPallet.toLowerCase();
+                            const tLotLow = targetLot.toLowerCase();
+
+                            let foundIdx = -1;
+                            if (tPalletLow && tLotLow) {
+                                foundIdx = options.findIndex(o =>
+                                    String(o.pallet_no || "").trim().toLowerCase() === tPalletLow &&
+                                    String(o.lot_serial || "").trim().toLowerCase() === tLotLow
+                                );
+                            }
+                            if (foundIdx === -1 && tPalletLow) {
+                                foundIdx = options.findIndex(o =>
+                                    String(o.pallet_no || "").trim().toLowerCase() === tPalletLow
+                                );
+                            }
+                            if (foundIdx === -1 && tLotLow) {
+                                foundIdx = options.findIndex(o =>
+                                    String(o.lot_serial || "").trim().toLowerCase() === tLotLow
+                                );
+                            }
+
+                            if (foundIdx !== -1) {
+                                matchedIndex = foundIdx;
+                                const picked = options[foundIdx];
+                                matchStatusNote = `🎯 จับคู่ตรงกับป้าย QR อัตโนมัติ: Pallet ${picked.pallet_no} (ล็อก ${picked.location})`;
+                            } else {
+                                const missingLabel = targetPallet ? `Pallet "${targetPallet}"` : `Lot "${targetLot}"`;
+                                matchStatusNote = `⚠️ ไม่พบ ${missingLabel} คงเหลือในคลัง (ระบบเลือกพาเลทที่มีอยู่ให้แทน กรุณาตรวจสอบ)`;
+                            }
+                        }
+
+                        if (hintEl) hintEl.innerText = matchStatusNote;
 
                         const pickerBox = document.getElementById("outboundLotPicker");
                         const choicesDiv = document.getElementById("outboundLotChoices");
@@ -1944,10 +2187,13 @@
                             const btn = document.createElement("button");
                             btn.type = "button";
                             btn.className = "lot-choice-btn";
-                            btn.innerHTML = `Lot: <b style="color:#b45309;">${opt.lot_serial}</b> | Location: <b style="color:#15803d;">📍 ${opt.location}</b> | คงเหลือ: <b>${opt.balance} ${opt.unit}</b>`;
+                            const palletTxt = opt.pallet_no || "-";
+                            btn.innerHTML = `Lot: <b style="color:#b45309;">${opt.lot_serial}</b> | Pallet: <b style="color:#3730a3;">🏷️ ${palletTxt}</b> | Location: <b style="color:#15803d;">📍 ${opt.location}</b> | คงเหลือ: <b>${opt.balance} ${opt.unit}</b>`;
                             btn.onclick = function() { selectOutboundOption(opt, btn); };
                             choicesDiv.appendChild(btn);
-                            if (idx === 0) selectOutboundOption(opt, btn);
+                            if (idx === matchedIndex) {
+                                selectOutboundOption(opt, btn, targetQty);
+                            }
                         });
                         return;
                     }
@@ -1955,6 +2201,7 @@
                     if (hintEl) hintEl.innerText = "";
                     document.getElementById("productNameInput").value = "";
                     document.getElementById("lotSerialInput").value = "";
+                    document.getElementById("palletNoInput").value = "";
                     document.getElementById("unitInput").value = "";
                     syncUnitPresetButtons();
                     updateSelectedItemBalanceCard();
@@ -2025,7 +2272,11 @@
                 setItemFieldsRequired(true);
                 if (btnSubmit) btnSubmit.style.display = "block";
                 document.getElementById("formLocationInput").value = initialInboundLocation;
-                if (initialInboundLocation) checkLocationStock(initialInboundLocation);
+                if (initialInboundLocation) {
+                    checkLocationStock(initialInboundLocation);
+                } else {
+                    focusItemInputIfReady();
+                }
             } else if (statusSelect === "Outbound") {
                 if (mainFormPanel) mainFormPanel.style.display = "block";
                 outboundScannerGroup.style.display = "block";
@@ -2039,6 +2290,7 @@
                 itemFieldsGroup.style.display = "block";
                 setItemFieldsRequired(true);
                 if (btnSubmit) { btnSubmit.style.display = "block"; btnSubmit.disabled = false; }
+                focusItemInputIfReady();
             } else if (statusSelect === "Cycle Count") {
                 if (mainFormPanel) mainFormPanel.style.display = "none";
                 searchSection.style.display = "block";
@@ -2055,7 +2307,11 @@
                 itemFieldsGroup.style.display = "none";
                 setItemFieldsRequired(false);
                 if (btnSubmit) btnSubmit.style.display = "none";
+                if (!document.getElementById("qrPalletNo").value.trim()) {
+                    generateAutoQRPalletNo();
+                }
                 updateQRLabelPreview();
+                setTimeout(() => document.getElementById("qrItemCode").focus(), 100);
             }
             syncUnitPresetButtons();
             updateSelectedItemBalanceCard();

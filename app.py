@@ -1,64 +1,19 @@
 import os
+import re
 import json
 import datetime
-from functools import wraps
-from flask import Flask, render_template, request, redirect, url_for, jsonify, session
+from flask import Flask, render_template, request, redirect, url_for, jsonify
 import gspread
 from google.oauth2.service_account import Credentials
 
 app = Flask(__name__)
-app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'chacha_wms_secret_key_2026')
-
-VALID_USERS = {
-    'WHchacha': 'chacha01'
-}
 
 SCOPES = [
     'https://www.googleapis.com/auth/spreadsheets',
     'https://www.googleapis.com/auth/drive'
 ]
 
-
-def login_required(f):
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
-        if not session.get('logged_in'):
-            if request.path.startswith((
-                '/recalc_balance',
-                '/fix_sheet_history',
-                '/backfill_pallets',
-                '/check_location_stock',
-                '/get_product_info',
-                '/search_outbound'
-            )):
-                return jsonify({'success': False, 'message': 'กรุณาเข้าสู่ระบบก่อนใช้งาน'}), 401
-            return redirect(url_for('login'))
-        return f(*args, **kwargs)
-    return decorated_function
-
-
-@app.route('/login', methods=['GET', 'POST'])
-def login():
-    if session.get('logged_in'):
-        return redirect(url_for('index'))
-
-    error = None
-    if request.method == 'POST':
-        username = request.form.get('username', '').strip()
-        password = request.form.get('password', '').strip()
-        if username in VALID_USERS and VALID_USERS[username] == password:
-            session['logged_in'] = True
-            session['username'] = username
-            return redirect(url_for('index'))
-        error = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง'
-
-    return render_template('login.html', error=error)
-
-
-@app.route('/logout')
-def logout():
-    session.clear()
-    return redirect(url_for('login'))
+TH_TZ = datetime.timezone(datetime.timedelta(hours=7))
 
 
 def get_google_sheet(sheet_name='DATA_WH'):
@@ -70,7 +25,7 @@ def get_google_sheet(sheet_name='DATA_WH'):
             creds_info = json.loads(creds_json)
             creds = Credentials.from_service_account_info(creds_info, scopes=SCOPES)
         else:
-            raise Exception("ไม่พบไฟล์หรือข้อมูล Credentials สำหรับเชื่อมต่อ Google Sheets")
+            raise Exception("ไม่พบไฟล์ credentials.json หรือตัวแปรสภาพแวดล้อม CREDENTIALS_JSON")
 
     client = gspread.authorize(creds)
     return client.open('Warehouse_Chacha').worksheet(sheet_name)
@@ -84,7 +39,8 @@ def parse_qty(val):
 
 
 def format_qty(num):
-    return int(num) if float(num).is_integer() else round(float(num), 2)
+    val = round(float(num), 2)
+    return int(val) if val.is_integer() else val
 
 
 def clean_txt(val):
@@ -106,11 +62,12 @@ def display_unit(val, fallback='Pack'):
     raw = clean_txt(val)
     if not raw:
         return fallback
-    if raw.lower() in ('catons', 'carton', 'cartons'):
+    low = raw.lower()
+    if low in ('catons', 'carton', 'cartons'):
         return 'Cartons'
-    if raw.lower() in ('pack', 'packs'):
+    if low in ('pack', 'packs'):
         return 'Pack'
-    if raw.lower() in ('pc', 'pcs', 'piece', 'pieces'):
+    if low in ('pc', 'pcs', 'piece', 'pieces'):
         return 'pcs'
     return raw
 
@@ -122,29 +79,25 @@ def product_lot_key(product_name, lot_serial):
     return (name_low, lot_low)
 
 
-# โครงสร้างคอลัมน์ชีต DATA_WH (11 คอลัมน์: A ถึง K)
-# 0:A Date-Time | 1:B Location | 2:C Status | 3:D Item code | 4:E Product Name.
-# 5:F Pallet No. | 6:G Lot Serial | 7:H Qty. | 8:I Unit | 9:J Balance | 10:K Unit
-
 def compute_enriched_rows(all_rows):
     """คำนวณยอดคงเหลือสะสมรายบรรทัดจาก สินค้าเดียวกัน + Lot Serial ตรงกัน"""
-    if len(all_rows) <= 1:
+    if not all_rows or len(all_rows) <= 1:
         return []
 
     running_balance = {}
     enriched_rows = []
 
     for row in all_rows[1:]:
-        if len(row) >= 9:
+        if len(row) >= 8:
             row_time = clean_txt(row[0])
             row_location = clean_txt(row[1]) or '-'
             status = clean_txt(row[2])
             item_code = clean_txt(row[3])
             product_name = clean_txt(row[4])
-            pallet_no = clean_txt(row[5]) or '-'
-            lot_serial = clean_txt(row[6])
-            qty = clean_txt(row[7])
-            raw_unit = clean_txt(row[8])
+            lot_serial = clean_txt(row[5])
+            qty = clean_txt(row[6])
+            raw_unit = clean_txt(row[7])
+            pallet_no = clean_txt(row[10]) if len(row) >= 11 and clean_txt(row[10]) else '-'
 
             st_low = status.lower()
             u_disp = display_unit(raw_unit, 'Pack')
@@ -165,8 +118,8 @@ def compute_enriched_rows(all_rows):
                 'status': status,
                 'item_code': item_code,
                 'product_name': product_name,
-                'pallet_no': pallet_no,
                 'lot_serial': lot_serial,
+                'pallet_no': pallet_no,
                 'quantity': qty,
                 'unit': u_disp,
                 'balance': bal_str,
@@ -178,104 +131,47 @@ def compute_enriched_rows(all_rows):
 
 
 def sync_all_balances_in_sheet(sheet, all_rows=None, normalize_existing_units=True):
-    """เขียนยอดคงเหลือสะสมรายบรรทัดลงคอลัมน์ J (Balance) และ K (Unit) บน Google Sheets"""
+    """เขียนยอดคงเหลือสะสมรายบรรทัดลงคอลัมน์ I (Balance) และ J (Unit) บน Google Sheets"""
     if all_rows is None:
         all_rows = sheet.get_all_values()
 
-    if len(all_rows) <= 1:
+    if not all_rows or len(all_rows) <= 1:
         return []
 
     enriched_rows = compute_enriched_rows(all_rows)
-    jk_updates = []
+    ij_updates = []
     unit_col_updates = []
 
     for idx, item in enumerate(enriched_rows, start=2):
         row = all_rows[idx - 1]
-        raw_unit = clean_txt(row[8]) if len(row) >= 9 else ''
+        raw_unit = clean_txt(row[7]) if len(row) >= 8 else ''
         u_disp = item['balance_unit']
         bal_val = item['balance_val']
         bal_str = item['balance']
 
         if normalize_existing_units and raw_unit and raw_unit != u_disp:
             unit_col_updates.append({
-                'range': f'I{idx}',
+                'range': f'H{idx}',
                 'values': [[u_disp]]
             })
 
+        current_i = clean_txt(row[8]) if len(row) >= 9 else ''
         current_j = clean_txt(row[9]) if len(row) >= 10 else ''
-        current_k = clean_txt(row[10]) if len(row) >= 11 else ''
-        if current_j != bal_str or current_k != u_disp:
-            jk_updates.append({
-                'range': f'J{idx}:K{idx}',
+        if current_i != bal_str or current_j != u_disp:
+            ij_updates.append({
+                'range': f'I{idx}:J{idx}',
                 'values': [[bal_val, u_disp]]
             })
 
     if unit_col_updates:
         sheet.batch_update(unit_col_updates, value_input_option='USER_ENTERED')
-    if jk_updates:
-        sheet.batch_update(jk_updates, value_input_option='USER_ENTERED')
+    if ij_updates:
+        sheet.batch_update(ij_updates, value_input_option='USER_ENTERED')
 
     return enriched_rows
 
 
-def backfill_missing_pallets(sheet):
-    """เติมเลขพาเลทอัตโนมัติให้แถวเก่าที่คอลัมน์ F ยังว่างอยู่ โดยจับคู่ Inbound/Outbound ตามล็อกและสินค้า"""
-    all_rows = sheet.get_all_values()
-    if len(all_rows) <= 1:
-        return 0
-
-    # หาเลขพาเลทสูงสุดที่มีอยู่แล้วในชีต (รูปแบบ PL01, PL02, ...)
-    max_num = 0
-    for row in all_rows[1:]:
-        if len(row) >= 6:
-            p_val = clean_txt(row[5]).upper()
-            if p_val.startswith('PL') and p_val[2:].isdigit():
-                max_num = max(max_num, int(p_val[2:]))
-
-    active_pallet_by_slot = {}
-    pallet_updates = []
-
-    for idx, row in enumerate(all_rows[1:], start=2):
-        if len(row) < 9:
-            continue
-        loc = clean_txt(row[1]).lower()
-        status = clean_txt(row[2]).lower()
-        code = clean_txt(row[3]).lower()
-        lot = (clean_txt(row[6]) or '-').lower()
-        existing_pallet = clean_txt(row[5])
-        slot_key = (loc, code, lot)
-
-        if existing_pallet:
-            if status == 'inbound':
-                active_pallet_by_slot[slot_key] = existing_pallet
-            continue
-
-        if status == 'inbound':
-            max_num += 1
-            assigned_pallet = f"PL{max_num:02d}"
-            active_pallet_by_slot[slot_key] = assigned_pallet
-        elif status == 'outbound':
-            assigned_pallet = active_pallet_by_slot.get(slot_key)
-            if not assigned_pallet:
-                max_num += 1
-                assigned_pallet = f"PL{max_num:02d}"
-        else:
-            max_num += 1
-            assigned_pallet = f"PL{max_num:02d}"
-
-        pallet_updates.append({
-            'range': f'F{idx}',
-            'values': [[assigned_pallet]]
-        })
-
-    if pallet_updates:
-        sheet.batch_update(pallet_updates, value_input_option='USER_ENTERED')
-
-    return len(pallet_updates)
-
-
 @app.route('/')
-@login_required
 def index():
     location = request.args.get('location', '').strip()
     success = request.args.get('success', '').strip()
@@ -283,6 +179,7 @@ def index():
     start_date = request.args.get('start_date', '').strip()
     end_date = request.args.get('end_date', '').strip()
     search_results = []
+    error_message = ""
 
     dashboard_stats = {
         'total_inbound': 0,
@@ -299,7 +196,6 @@ def index():
     try:
         sheet = get_google_sheet('DATA_WH')
         all_rows = sheet.get_all_values()
-
         enriched_rows = compute_enriched_rows(all_rows)
 
         lot_map = {}
@@ -312,11 +208,10 @@ def index():
             status = item['status']
             item_code = item['item_code']
             product_name = item['product_name']
-            pallet_no = item['pallet_no']
             lot_serial = item['lot_serial']
+            pallet_no = item['pallet_no']
             qty = item['quantity']
-            unit = item['unit']
-            u_disp = display_unit(unit, 'Pack')
+            u_disp = display_unit(item['unit'], 'Pack')
 
             st_low = status.lower()
             qty_num = parse_qty(qty)
@@ -338,11 +233,8 @@ def index():
                         'inbound': 0.0,
                         'outbound': 0.0,
                         'balance': 0.0,
-                        'locations': set(),
-                        'pallets': set()
+                        'locations': set()
                     }
-                if pallet_no and pallet_no != '-':
-                    lot_map[key]['pallets'].add(pallet_no)
                 if st_low == 'inbound':
                     lot_map[key]['inbound'] += qty_num
                     lot_map[key]['balance'] += qty_num
@@ -352,15 +244,15 @@ def index():
                     lot_map[key]['outbound'] += qty_num
                     lot_map[key]['balance'] -= qty_num
 
-            if row_location and row_location not in ('-', 'ไม่ได้ระบุพิกัด'):
+            if row_location and row_location not in ('-', 'ไม่ได้ระบุพิกัด', 'ไม่ระบุพิกัด'):
                 l_key = (row_location.lower(), product_name.lower(), (lot_serial or '-').lower(), (pallet_no or '-').lower())
                 if l_key not in loc_stock_map:
                     loc_stock_map[l_key] = {
                         'location': row_location,
                         'item_code': item_code or '-',
                         'product_name': product_name or '-',
-                        'pallet_no': pallet_no or '-',
                         'lot_serial': lot_serial or '-',
+                        'pallet_no': pallet_no or '-',
                         'unit': u_disp,
                         'balance': 0.0
                     }
@@ -379,7 +271,6 @@ def index():
             dashboard_items.append({
                 'item_code': info['item_code'],
                 'product_name': info['product_name'],
-                'pallet_no': ', '.join(sorted(info['pallets'])) if info['pallets'] else '-',
                 'lot_serial': info['lot_serial'],
                 'inbound': format_qty(info['inbound']),
                 'outbound': format_qty(info['outbound']),
@@ -397,8 +288,8 @@ def index():
                     'location': l_info['location'],
                     'item_code': l_info['item_code'],
                     'product_name': l_info['product_name'],
-                    'pallet_no': l_info['pallet_no'],
                     'lot_serial': l_info['lot_serial'],
+                    'pallet_no': l_info['pallet_no'],
                     'balance': bal_fmt,
                     'unit': l_info['unit']
                 }
@@ -416,51 +307,38 @@ def index():
 
         recent_movements = list(reversed(enriched_rows[-10:]))
 
-        for item in enriched_rows:
-            row_time = item['timestamp']
-            row_location = item['location']
-            status = item['status']
-            item_code = item['item_code']
-            product_name = item['product_name']
-            pallet_no = item['pallet_no']
-            lot_serial = item['lot_serial']
+        if search_query or start_date or end_date:
+            q_lower = search_query.lower()
+            for item in enriched_rows:
+                row_time = item['timestamp']
+                row_date = row_time.split(' ')[0] if ' ' in row_time else ''
 
-            row_date = row_time.split(' ')[0] if ' ' in row_time else ''
+                if search_query:
+                    if (
+                        q_lower not in item['item_code'].lower()
+                        and q_lower not in item['product_name'].lower()
+                        and q_lower not in item['lot_serial'].lower()
+                        and q_lower not in item['pallet_no'].lower()
+                        and q_lower not in item['location'].lower()
+                        and q_lower not in item['status'].lower()
+                    ):
+                        continue
 
-            match_query = True
-            match_date = True
+                if start_date and row_date and row_date < start_date:
+                    continue
+                if end_date and row_date and row_date > end_date:
+                    continue
 
-            if search_query:
-                q_lower = search_query.lower()
-                if (
-                    q_lower not in item_code.lower()
-                    and q_lower not in product_name.lower()
-                    and q_lower not in pallet_no.lower()
-                    and q_lower not in lot_serial.lower()
-                    and q_lower not in row_location.lower()
-                    and q_lower not in status.lower()
-                ):
-                    match_query = False
-
-            if start_date and end_date and row_date:
-                if not (start_date <= row_date <= end_date):
-                    match_date = False
-            elif start_date and row_date:
-                if row_date < start_date:
-                    match_date = False
-            elif end_date and row_date:
-                if row_date > end_date:
-                    match_date = False
-
-            if (search_query or start_date or end_date) and match_query and match_date:
                 search_results.append(item)
     except Exception as e:
-        print(f"เกิดข้อผิดพลาดในการค้นหา: {e}")
+        error_message = str(e)
+        print(f"เกิดข้อผิดพลาดในการโหลดข้อมูล: {e}")
 
     return render_template(
         'index.html',
         location=location,
         success=success,
+        error_message=error_message,
         search_results=search_results,
         search_query=search_query,
         start_date=start_date,
@@ -473,8 +351,39 @@ def index():
     )
 
 
+@app.route('/next_pallet_no')
+def next_pallet_no():
+    """รันเลข Pallet No. อัตโนมัติรูปแบบ PLT-YYYYMMDD-001 โดยเช็กเลขล่าสุดจากชีต DATA_WH"""
+    today_str = datetime.datetime.now(TH_TZ).strftime('%Y%m%d')
+    prefix = f"PLT-{today_str}-"
+    max_seq = 0
+
+    try:
+        sheet = get_google_sheet('DATA_WH')
+        all_rows = sheet.get_all_values()
+        pattern = re.compile(rf'^PLT-{today_str}-(\d+)\$', re.IGNORECASE)
+
+        for row in all_rows[1:]:
+            if len(row) >= 11:
+                p_val = clean_txt(row[10])
+                m = pattern.match(p_val)
+                if m:
+                    seq = int(m.group(1))
+                    if seq > max_seq:
+                        max_seq = seq
+    except Exception as e:
+        print(f"Error generating next pallet no: {e}")
+
+    next_code = f"{prefix}{max_seq + 1:03d}"
+    return jsonify({
+        'success': True,
+        'pallet_no': next_code,
+        'date': today_str,
+        'next_seq': max_seq + 1
+    })
+
+
 @app.route('/recalc_balance')
-@login_required
 def recalc_balance():
     try:
         sheet = get_google_sheet('DATA_WH')
@@ -484,46 +393,24 @@ def recalc_balance():
         return jsonify({'success': False, 'message': str(e)}), 500
 
 
-@app.route('/backfill_pallets')
-@login_required
-def backfill_pallets_route():
-    try:
-        sheet = get_google_sheet('DATA_WH')
-        updated_count = backfill_missing_pallets(sheet)
-        rows = sync_all_balances_in_sheet(sheet, normalize_existing_units=True)
-        return jsonify({
-            'success': True,
-            'updated_pallets': updated_count,
-            'updated_rows': len(rows),
-            'message': f'เติมเลขพาเลทให้ข้อมูลเก่าเรียบร้อยแล้ว ({updated_count} แถว)'
-        })
-    except Exception as e:
-        return jsonify({'success': False, 'message': str(e)}), 500
-
-
 @app.route('/fix_sheet_history')
-@login_required
 def fix_sheet_history():
     try:
         sheet = get_google_sheet('DATA_WH')
-        updated_pallets = backfill_missing_pallets(sheet)
         all_rows = sheet.get_all_values()
         if len(all_rows) > 1:
-            sheet.update('F1', [['Pallet No.']], value_input_option='USER_ENTERED')
-            sheet.update('J1:K1', [['Balance', 'Unit']], value_input_option='USER_ENTERED')
+            sheet.update('I1:K1', [['Balance', 'Unit', 'Pallet No.']], value_input_option='USER_ENTERED')
         rows = sync_all_balances_in_sheet(sheet, all_rows=all_rows, normalize_existing_units=True)
         return jsonify({
             'success': True,
             'fixed_rows': len(rows),
-            'updated_pallets': updated_pallets,
-            'message': f'อัปเดตเลขพาเลท ({updated_pallets} แถว) และ Balance ในชีต DATA_WH เรียบร้อยแล้ว'
+            'message': f'แก้ไขข้อมูลย้อนหลังในชีต DATA_WH เรียบร้อยแล้ว ({len(rows)} แถว)'
         })
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)}), 500
 
 
 @app.route('/check_location_stock')
-@login_required
 def check_location_stock():
     loc = request.args.get('location', '').strip()
     if not loc:
@@ -535,7 +422,7 @@ def check_location_stock():
 
         stock_map = {}
         for row in all_rows[1:]:
-            if len(row) >= 9:
+            if len(row) >= 8:
                 row_loc = clean_txt(row[1])
                 if row_loc.lower() != loc.lower():
                     continue
@@ -543,18 +430,18 @@ def check_location_stock():
                 status = clean_txt(row[2]).lower()
                 item_code = clean_txt(row[3])
                 product_name = clean_txt(row[4])
-                pallet_no = clean_txt(row[5]) or '-'
-                lot_serial = clean_txt(row[6])
-                qty = parse_qty(row[7])
-                unit = display_unit(row[8], 'Pack')
+                lot_serial = clean_txt(row[5])
+                qty = parse_qty(row[6])
+                unit = display_unit(row[7], 'Pack')
+                pallet_no = clean_txt(row[10]) if len(row) >= 11 and clean_txt(row[10]) else '-'
 
-                key = (item_code.lower(), product_name.lower(), pallet_no.lower(), lot_serial.lower(), norm_unit(unit))
+                key = (item_code.lower(), product_name.lower(), lot_serial.lower(), pallet_no.lower(), norm_unit(unit))
                 if key not in stock_map:
                     stock_map[key] = {
                         'item_code': item_code,
                         'product_name': product_name,
-                        'pallet_no': pallet_no,
                         'lot_serial': lot_serial,
+                        'pallet_no': pallet_no,
                         'unit': unit,
                         'balance': 0.0
                     }
@@ -564,17 +451,17 @@ def check_location_stock():
                 elif status == 'outbound':
                     stock_map[key]['balance'] -= qty
 
-        active_items = []
-        for item in stock_map.values():
-            if item['balance'] > 0:
-                active_items.append({
-                    'item_code': item['item_code'],
-                    'product_name': item['product_name'],
-                    'pallet_no': item['pallet_no'],
-                    'lot_serial': item['lot_serial'],
-                    'quantity': format_qty(item['balance']),
-                    'unit': item['unit']
-                })
+        active_items = [
+            {
+                'item_code': item['item_code'],
+                'product_name': item['product_name'],
+                'lot_serial': item['lot_serial'],
+                'pallet_no': item['pallet_no'],
+                'quantity': format_qty(item['balance']),
+                'unit': item['unit']
+            }
+            for item in stock_map.values() if item['balance'] > 0
+        ]
 
         return jsonify({
             'success': True,
@@ -584,11 +471,10 @@ def check_location_stock():
         })
     except Exception as e:
         print(f"Error check_location_stock: {e}")
-        return jsonify({'success': False, 'items': []})
+        return jsonify({'success': False, 'items': [], 'message': str(e)})
 
 
 @app.route('/get_product_info')
-@login_required
 def get_product_info():
     raw_code = request.args.get('code', '').strip()
     code = raw_code.lower()
@@ -622,7 +508,6 @@ def get_product_info():
 
 
 @app.route('/search_outbound')
-@login_required
 def search_outbound():
     code = request.args.get('code', '').strip()
     if not code:
@@ -650,23 +535,23 @@ def search_outbound():
         has_any_data_row = False
 
         for row in data_rows[1:]:
-            if len(row) >= 9 and clean_txt(row[3]).lower() == code.lower():
+            if len(row) >= 8 and clean_txt(row[3]).lower() == code.lower():
                 has_any_data_row = True
                 row_loc = clean_txt(row[1]) or 'ไม่ระบุพิกัด'
                 status = clean_txt(row[2]).lower()
                 prod_name = clean_txt(row[4]) or master_name or 'ไม่ระบุชื่อสินค้า'
-                pallet_no = clean_txt(row[5]) or '-'
-                lot_serial = clean_txt(row[6]) or '-'
-                qty = parse_qty(row[7])
-                row_unit_disp = display_unit(row[8], master_unit)
+                lot_serial = clean_txt(row[5]) or '-'
+                qty = parse_qty(row[6])
+                row_unit_disp = display_unit(row[7], master_unit)
+                pallet_no = clean_txt(row[10]) if len(row) >= 11 and clean_txt(row[10]) else '-'
 
-                key = (lot_serial.lower(), pallet_no.lower(), row_loc.lower(), norm_unit(row_unit_disp))
+                key = (lot_serial.lower(), row_loc.lower(), pallet_no.lower(), norm_unit(row_unit_disp))
                 if key not in stock_by_loc:
                     stock_by_loc[key] = {
                         'product_name': prod_name,
-                        'pallet_no': pallet_no,
                         'lot_serial': lot_serial,
                         'location': row_loc,
+                        'pallet_no': pallet_no,
                         'unit': row_unit_disp,
                         'balance': 0.0
                     }
@@ -677,18 +562,17 @@ def search_outbound():
                 elif status == 'outbound':
                     stock_by_loc[key]['balance'] -= qty
 
-        options = []
-        for key in ordered_keys:
-            info = stock_by_loc[key]
-            if info['balance'] > 0:
-                options.append({
-                    'product_name': info['product_name'] or master_name,
-                    'pallet_no': info['pallet_no'],
-                    'lot_serial': info['lot_serial'],
-                    'location': info['location'],
-                    'balance': format_qty(info['balance']),
-                    'unit': info['unit']
-                })
+        options = [
+            {
+                'product_name': stock_by_loc[key]['product_name'] or master_name,
+                'lot_serial': stock_by_loc[key]['lot_serial'],
+                'location': stock_by_loc[key]['location'],
+                'pallet_no': stock_by_loc[key]['pallet_no'],
+                'balance': format_qty(stock_by_loc[key]['balance']),
+                'unit': stock_by_loc[key]['unit']
+            }
+            for key in ordered_keys if stock_by_loc[key]['balance'] > 0
+        ]
 
         if options:
             return jsonify({
@@ -734,22 +618,24 @@ def search_outbound():
         })
     except Exception as e:
         print(f"Error search_outbound: {e}")
-
-    return jsonify({'success': False, 'has_stock': False, 'options': [], 'message': 'เกิดข้อผิดพลาดในการค้นหาข้อมูล'})
+        return jsonify({'success': False, 'has_stock': False, 'options': [], 'message': f'เกิดข้อผิดพลาดในการค้นหาข้อมูล: {e}'})
 
 
 @app.route('/submit', methods=['POST'])
-@login_required
 def submit():
     try:
         location = clean_txt(request.form.get('location', '')) or 'ไม่ได้ระบุพิกัด'
         status = clean_txt(request.form.get('status', ''))
         item_code = clean_txt(request.form.get('item_code', ''))
         product_name = clean_txt(request.form.get('product_name', ''))
-        pallet_no = clean_txt(request.form.get('pallet_no', '')) or '-'
         lot_serial = clean_txt(request.form.get('lot_serial', ''))
+        pallet_no = clean_txt(request.form.get('pallet_no', '')) or '-'
         quantity = clean_txt(request.form.get('quantity', '1')) or '1'
         unit = display_unit(request.form.get('unit', ''), 'Pack')
+
+        req_qty = parse_qty(quantity)
+        if req_qty <= 0:
+            return "จำนวนสินค้าต้องมากกว่า 0", 400
 
         sheet = get_google_sheet('DATA_WH')
         all_rows = sheet.get_all_values()
@@ -759,26 +645,21 @@ def submit():
         target_pallet = (pallet_no or '-').lower()
         target_unit = norm_unit(unit)
         target_loc = clean_txt(location).lower()
-        req_qty = parse_qty(quantity)
-
-        if req_qty <= 0:
-            return "จำนวนสินค้าต้องมากกว่า 0", 400
 
         if status.lower() == 'outbound':
             avail_qty = 0.0
             for row in all_rows[1:]:
-                if len(row) >= 9 and clean_txt(row[3]).lower() == target_code:
+                if len(row) >= 8 and clean_txt(row[3]).lower() == target_code:
                     r_loc = (clean_txt(row[1]) or 'ไม่ระบุพิกัด').lower()
                     r_st = clean_txt(row[2]).lower()
-                    r_pallet = (clean_txt(row[5]) or '-').lower()
-                    r_lot = (clean_txt(row[6]) or '-').lower()
-                    r_qty = parse_qty(row[7])
-                    r_unit = norm_unit(row[8])
+                    r_lot = (clean_txt(row[5]) or '-').lower()
+                    r_qty = parse_qty(row[6])
+                    r_unit = norm_unit(row[7])
+                    r_pallet = (clean_txt(row[10]) if len(row) >= 11 and clean_txt(row[10]) else '-').lower()
 
-                    same_loc_and_lot = (r_loc == target_loc and r_lot == target_lot)
-                    same_pallet = (target_pallet == '-' or r_pallet == '-' or r_pallet == target_pallet)
+                    same_loc_lot_pallet = (r_loc == target_loc and r_lot == target_lot and r_pallet == target_pallet)
                     same_unit = (not target_unit or not r_unit or r_unit == target_unit)
-                    if same_loc_and_lot and same_pallet and same_unit:
+                    if same_loc_lot_pallet and same_unit:
                         if r_st == 'inbound':
                             avail_qty += r_qty
                         elif r_st == 'outbound':
@@ -790,10 +671,10 @@ def submit():
         lot_bal = 0.0
         target_key = product_lot_key(product_name, lot_serial)
         for row in all_rows[1:]:
-            if len(row) >= 9:
+            if len(row) >= 8:
                 r_st = clean_txt(row[2]).lower()
-                r_key = product_lot_key(row[4], row[6])
-                r_qty = parse_qty(row[7])
+                r_key = product_lot_key(row[4], row[5])
+                r_qty = parse_qty(row[6])
 
                 if r_key == target_key:
                     if r_st == 'inbound':
@@ -807,28 +688,13 @@ def submit():
             lot_bal -= req_qty
 
         new_balance_val = format_qty(lot_bal)
+        now = datetime.datetime.now(TH_TZ).strftime('%Y-%m-%d %H:%M:%S')
 
-        utc_now = datetime.datetime.utcnow()
-        th_now = utc_now + datetime.timedelta(hours=7)
-        now = th_now.strftime('%Y-%m-%d %H:%M:%S')
+        new_row = [now, location, status, item_code, product_name, lot_serial, quantity, unit, new_balance_val, unit, pallet_no]
+        sheet.append_row(new_row, value_input_option='USER_ENTERED')
 
-        # บันทึกเรียงตามคอลัมน์ A ถึง K (คอลัมน์ F = Pallet No.)
-        sheet.append_row([
-            now,
-            location,
-            status,
-            item_code,
-            product_name,
-            pallet_no,
-            lot_serial,
-            quantity,
-            unit,
-            new_balance_val,
-            unit
-        ])
-
-        updated_all = sheet.get_all_values()
-        sync_all_balances_in_sheet(sheet, updated_all, normalize_existing_units=True)
+        all_rows.append([str(x) for x in new_row])
+        sync_all_balances_in_sheet(sheet, all_rows, normalize_existing_units=True)
 
         return redirect(url_for('index', success='1'))
     except Exception as e:
